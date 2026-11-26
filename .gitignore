@@ -112,3 +112,8 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Legacy Subaru 2008 master export: 708 MB, above the GitHub 100 MB limit.
+# Keep it out of git - use LFS or keep it outside the repository.
+/[Aa]ssets/[Cc]ar/Subaru2008/model/SubaruExp.fbx
+/[Aa]ssets/[Cc]ar/Subaru2008/model/SubaruExp.fbx.meta

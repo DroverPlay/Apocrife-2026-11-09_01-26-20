@@ -1,0 +1,43 @@
+materials with textures: ['wrx:M_Interior_Max1', 'wrxM_CarPaintNormal_Max1.001', 'wrxM_Chassis_Max1.002', 'wrxM_Engine_Max1.002', 'wrxM_Interior_Max1']
+renamed 0 objects
+re-parented 0 Sketchfab objects under their import roots
+groups: exterior=53 chassis=122 interior=4 wheels=12
+removed 37 non-game objects
+baked transforms on 6 objects
+applied Boolean on Underbody
+removed Boolean operand Cylinder
+scaled 198 objects by 1.6
+car bbox after scale: [-0.9561, -1.9976, -0.3091] .. [0.9561, 2.3575, 1.3927]  size=[1.9123, 4.355, 1.7017]
+Wheel_RL_Rim: 60800 -> 12623 polys (target 12000)
+Wheel_RL_Tire: 103989 -> 10206 polys (target 10000)
+Wheel_FL_Rim: 60800 -> 12681 polys (target 12000)
+Wheel_FL_Tire: 102717 -> 10213 polys (target 10000)
+Wheel_RR_Tire: 103989 -> 10175 polys (target 10000)
+Wheel_RR_Rim: 60800 -> 12644 polys (target 12000)
+Wheel_FR_Tire: 102717 -> 10172 polys (target 10000)
+Wheel_FR_Rim: 60800 -> 12626 polys (target 12000)
+normalised UVs of 12 wheel objects into 0..1
+atlas exterior 49 objs, chassis 118 objs
+atlas Exterior: {'ok': True, 'density_px_per_m': 272.3, 'atlas_px': 2048, 'padding_px': 8, 'islands': 706, 'objects': 49, 'world_area_m2': 17.319, 'texels_used_pct': 30.6}
+atlas Exterior verify: {'raster_px': 1024, 'overlap_pixels': 0, 'overlap_pairs': 0, 'worst_overlaps': [], 'min_gap_px': 12.0, 'fill_ratio_pct': 30.57, 'islands': 706, 'world_area_m2': 17.319, 'uv_out_of_range': []}
+atlas Chassis: {'ok': True, 'density_px_per_m': 192.0, 'atlas_px': 2048, 'padding_px': 8, 'islands': 3378, 'objects': 118, 'world_area_m2': 20.698, 'texels_used_pct': 18.2}
+atlas Chassis verify: {'raster_px': 1024, 'overlap_pixels': 0, 'overlap_pairs': 0, 'worst_overlaps': [], 'min_gap_px': 16.0, 'fill_ratio_pct': 18.77, 'islands': 3378, 'world_area_m2': 20.698, 'uv_out_of_range': []}
+texture Car_Subaru_ImprezaWRX_2010_Interior_NO.png -> textures/Car_Subaru_ImprezaWRX_2010_Interior_NO.png (202 KB)
+texture Image_10.003 -> textures/Image_10.png (671 KB)
+texture Image_11 -> textures/Image_11.png (217 KB)
+texture Image_12 -> textures/Image_12.png (206 KB)
+texture Image_7.002 -> textures/Image_7.png (1042 KB)
+texture Image_8.002 -> textures/Image_8.png (831 KB)
+texture Image_9.002 -> textures/Image_9.png (1044 KB)
+texture Interior_D.png -> textures/Interior_D.png (148 KB)
+wrote 8 of 8 textures
+removed 4 orphan images: ['1502911411_subaru_impreza_hatchback_2007(1).jpg', 'Субару бок.png', 'Субару перед.png', 'шины.webp']
+simplified procedural materials: [('CarPaint', ['Diffuse Roughness'])]
+clamped subdivision on 44 modifiers: [('Hood', 'Подразделение', 5, 2), ('Fender_FL', 'Подразделение', 5, 2), ('Bumper_Front', 'Подразделение', 5, 2), ('Vent_Front', 'Подразделение', 5, 2), ('Grille_Upper', 'Подразделение', 5, 2), ('Grille_Lower', 'Подразделение', 5, 2)]
+saved D:\modeling\Subaru Impreza WRX 2014 5 door\SubaruExp_Unity.blend (4.8 MB)
+exported WRX_Exterior.fbx (5.7 MB, 53 objects)
+exported WRX_Interior.fbx (0.3 MB, 4 objects)
+exported WRX_Chassis.fbx (3.0 MB, 122 objects)
+exported WRX_Wheels.fbx (7.1 MB, 12 objects)
+re-saved D:\modeling\Subaru Impreza WRX 2014 5 door\SubaruExp_Unity.blend with packed textures
+manifest written
