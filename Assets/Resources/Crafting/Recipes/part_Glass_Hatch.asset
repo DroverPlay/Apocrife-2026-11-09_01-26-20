@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b086dfce1d59f624b8501a9d98e2ee8f, type: 3}
+  m_Name: part_Glass_Hatch
+  m_EditorClassIdentifier: 
+  id: part_Glass_Hatch
+  displayName: "\u0421\u0442\u0435\u043A\u043B\u043E \u0431\u0430\u0433\u0430\u0436\u043D\u0438\u043A\u0430"
+  description: "\u0418\u0437\u0433\u043E\u0442\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442\u0441\u044F
+    \u043D\u0430 \u0432\u0435\u0440\u0441\u0442\u0430\u043A\u0435 \u0438\u0437 \u043F\u0435\u0440\u0435\u0447\u0438\u0441\u043B\u0435\u043D\u043D\u044B\u0445
+    \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432."
+  category: "\u0421\u0442\u0435\u043A\u043B\u043E"
+  result: {fileID: 11400000, guid: 07f160ee416f09741aebf0cf66ede163, type: 2}
+  resultAmount: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: 791a8b4cd830bc3419e2aaaca72a44c1, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: dfec46433815e494e9825775a35106d2, type: 2}
+    count: 2
+  requiresWorkbench: 1
+  requiredStationLevel: 1
+  upgradesStation: 0
+  craftTime: 3

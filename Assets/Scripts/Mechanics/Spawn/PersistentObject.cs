@@ -19,10 +19,15 @@ public class PersistentObject : MonoBehaviour
 
     private void Awake()
     {
+        // Новый экземпляр персонажа вытесняет старый: иначе новый персонаж
+        // уничтожал бы сам себя и игрок пропадал бы с экрана.
         if (instance != null && instance != this)
         {
-            Destroy(gameObject);
-            return;
+            PersistentObject old = instance;
+            instance = null;
+
+            if (old != null && old.gameObject != gameObject)
+                Destroy(old.gameObject);
         }
 
         instance = this;
@@ -43,7 +48,30 @@ public class PersistentObject : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        // В главном меню игрок не нужен: сохраняем внешность и убираем персонажа,
+        // чтобы следующий вход в CreateCharacter создал нового видимого игрока.
+        if (scene.name == "MainMenu")
+        {
+            LeaveForMenu();
+            return;
+        }
+
         StartCoroutine(SetSpawnAfterLoad());
+    }
+
+    private void LeaveForMenu()
+    {
+        UniversalCharacterMeshCustomizer customizer = UniversalCharacterMeshCustomizer.Instance;
+        if (customizer != null)
+            customizer.SaveCharacter();
+
+        Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+            instance = null;
     }
 
     private IEnumerator SetSpawnAfterLoad()

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f8db4707881967438c2b05e78e84c83, type: 3}
+  m_Name: part_Wheel_FL_Tire
+  m_EditorClassIdentifier: 
+  id: part_Wheel_FL_Tire
+  displayName: "\u0428\u0438\u043D\u0430 \u043F\u0435\u0440\u0435\u0434\u043D\u044F\u044F
+    \u043B\u0435\u0432\u0430\u044F"
+  description: "\u041A\u043E\u043B\u0451\u0441\u0430. \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B:
+    WRX_Rubber. \u041F\u043E\u043B\u0438\u0433\u043E\u043D\u043E\u0432: 9715."
+  category: 1
+  armorSlot: 0
+  maxStack: 1
+  weight: 9.715
+  icon: {fileID: 21300000, guid: 2c81c2c23860acb4dbb5185e57ebad5c, type: 3}
+  worldPrefab: {fileID: 1996723591414727475, guid: 9557517ec94efcf44adde71338441bc7, type: 3}
+  placeablePrefab: {fileID: 0}
+  installAnchorName: Wheel_FSIDE_Tire

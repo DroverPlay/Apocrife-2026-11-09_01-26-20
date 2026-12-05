@@ -41,6 +41,12 @@ public class ScenePortal : MonoBehaviour
             return;
         }
 
+        // Сохраняем внешность, чтобы персонаж остался таким же после перехода
+        // в игру и после повторного захода в сцену создания персонажа.
+        UniversalCharacterMeshCustomizer customizer = UniversalCharacterMeshCustomizer.Instance;
+        if (customizer != null)
+            customizer.SaveCharacter();
+
         PersistentObject.Instance.LoadScene(targetScene, targetSpawnID);
     }
 

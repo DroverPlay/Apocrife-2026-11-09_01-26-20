@@ -72,7 +72,7 @@ namespace Muryotaisu
 
             if (_isPaused) return;
 
-            if (Input.GetKeyDown(toggleCameraKey) && !isTransitioning)
+            if (Input.GetKeyDown(toggleCameraKey) && !isTransitioning && CanSwitchCamera())
             {
                 StartCoroutine(SwitchCameraMode());
             }
@@ -175,6 +175,14 @@ namespace Muryotaisu
                 Quaternion targetLookRotation = Quaternion.LookRotation(lookTarget - transform.position);
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetLookRotation, cameraSmoothness * Time.deltaTime);
             }
+        }
+
+        //
+        //  Камера без игрока или без точки первого лица переключать вид не может.
+        //  (например, лишняя камера в сцене) - просто игнорируем нажатие.
+        private bool CanSwitchCamera()
+        {
+            return player != null && firstPersonCameraPos != null;
         }
 
         IEnumerator SwitchCameraMode()

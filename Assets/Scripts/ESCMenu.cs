@@ -12,22 +12,55 @@ public class ESCMenu : MonoBehaviour
     private CameraController _cameraController;
     private MuryotaisuController _playerController;
 
+    // РЎС‚Р°С‚РёС‡РµСЃРєРёР№ С„Р»Р°Рі: РѕРєРЅРѕ ESC РјРѕР¶РµС‚ Р±С‹С‚СЊ РѕС‚РєСЂС‹С‚Рѕ, Рё РїРѕРєР° РѕРЅРѕ РѕС‚РєСЂС‹С‚Рѕ,
+    // РІР·Р°РёРјРѕРґРµР№СЃС‚РІРёРµ РїРѕ РїСЂРёС†РµР»Сѓ (РїСЂРёС†РµР», РїРѕРґР±РѕСЂ РїРѕ E) РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ РѕС‚РєР»СЋС‡РµРЅРѕ.
+    private static bool _anyOpen;
+
+    /// <summary>РћС‚РєСЂС‹С‚Рѕ Р»Рё РјРµРЅСЋ РїР°СѓР·С‹ РїСЂСЏРјРѕ СЃРµР№С‡Р°СЃ.</summary>
+    public static bool AnyOpen
+    {
+        get { return _anyOpen; }
+    }
+
     void Start()
     {
-        // Находим контроллеры
+        // РёС‰РµРј РєР°РјРµСЂСѓ Рё РєРѕРЅС‚СЂРѕР»Р»РµСЂ РїРµСЂСЃРѕРЅР°Р¶Р°
         _cameraController = FindObjectOfType<CameraController>();
         _playerController = FindObjectOfType<MuryotaisuController>();
 
-        // Скрываем меню при старте
+        // СЃСЂР°Р·Сѓ РїСЂСЏС‡РµРј РјРµРЅСЋ РїР°СѓР·С‹
         if (_menu != null)
             _menu.SetActive(false);
 
-        // Блокируем курсор в начале игры
+        // РїСЂРё СЃС‚Р°СЂС‚Рµ СЃС†РµРЅС‹ РєСѓСЂСЃРѕСЂ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ Р·Р°Р±Р»РѕРєРёСЂРѕРІР°РЅ
         LockCursor();
+    }
+
+    void OnDisable()
+    {
+        // СЃС†РµРЅР° РїРµСЂРµР·Р°РіСЂСѓР·РёР»Р°СЃСЊ РІРјРµСЃС‚Рµ СЃ РѕС‚РєСЂС‹С‚С‹Рј РјРµРЅСЋ - СЃР±СЂР°СЃС‹РІР°РµРј С„Р»Р°Рі
+        _anyOpen = false;
     }
 
     private void Update()
     {
+        // РџРѕРєР° РѕС‚РєСЂС‹С‚ РёРЅРІРµРЅС‚Р°СЂСЊ РёР»Рё РѕРєРЅРѕ РєСЂР°С„С‚Р°, Escape Р·Р°РєСЂС‹РІР°РµС‚ РёРјРµРЅРЅРѕ РёС…,
+        // РїРѕСЌС‚РѕРјСѓ ESC-РјРµРЅСЋ РЅРµ РїРµСЂРµС…РІР°С‚С‹РІР°РµС‚ РєР»Р°РІРёС€Сѓ.
+        if (Apocrife.Inventory.InventoryUI.AnyOpen)
+            return;
+
+        if (Apocrife.Crafting.CraftingUI.AnyOpen)
+            return;
+
+        // РѕРєРЅРѕ РєСЂР°С„С‚Р° РёР»Рё РёРЅРІРµРЅС‚Р°СЂСЏ С‚РѕР»СЊРєРѕ С‡С‚Рѕ Р·Р°РєСЂС‹Р»РѕСЃСЊ РЅР° ESC -
+        // РІ СЌС‚РѕРј Р¶Рµ РєР°РґСЂРµ РјРµРЅСЋ РѕС‚РєСЂС‹РІР°С‚СЊСЃСЏ РЅРµ РґРѕР»Р¶РЅРѕ, РёРЅР°С‡Рµ РєР°Р¶РµС‚СЃСЏ,
+        // С‡С‚Рѕ ESC РЅРµ Р·Р°РєСЂС‹Р» РѕРєРЅРѕ
+        if (Apocrife.Crafting.CraftingUI.LastCloseFrame == Time.frameCount)
+            return;
+
+        if (Apocrife.Inventory.InventoryUI.LastCloseFrame == Time.frameCount)
+            return;
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             ToggleMenu();
@@ -37,46 +70,47 @@ public class ESCMenu : MonoBehaviour
     private void ToggleMenu()
     {
         _isOpen = !_isOpen;
+        _anyOpen = _isOpen;
 
         if (_menu != null)
             _menu.SetActive(_isOpen);
 
         if (_isOpen)
         {
-            // Меню открыто - пауза и разблокировка курсора
+            // РјРµРЅСЋ РѕС‚РєСЂС‹С‚Рѕ - РѕСЃС‚Р°РЅР°РІР»РёРІР°РµРј РІСЂРµРјСЏ Рё РѕСЃРІРѕР±РѕР¶РґР°РµРј РєСѓСЂСЃРѕСЂ
             Time.timeScale = 0f;
             UnlockCursor();
 
-            // Отключаем управление камерой и персонажем
+            // РѕС‚РєР»СЋС‡Р°РµРј СѓРїСЂР°РІР»РµРЅРёРµ РєР°РјРµСЂРѕР№ Рё РїРµСЂСЃРѕРЅР°Р¶РµРј
             DisableControls();
         }
         else
         {
-            // Меню закрыто - возобновление и блокировка курсора
+            // РјРµРЅСЋ Р·Р°РєСЂС‹С‚Рѕ - РІРѕР·РІСЂР°С‰Р°РµРј РІСЂРµРјСЏ Рё Р±Р»РѕРєРёСЂСѓРµРј РєСѓСЂСЃРѕСЂ
             Time.timeScale = 1f;
             LockCursor();
 
-            // Включаем управление камерой и персонажем
+            // РІРєР»СЋС‡Р°РµРј СѓРїСЂР°РІР»РµРЅРёРµ РєР°РјРµСЂРѕР№ Рё РїРµСЂСЃРѕРЅР°Р¶РµРј
             EnableControls();
         }
     }
 
     private void DisableControls()
     {
-        // Отключаем управление камерой
+        // РѕС‚РєР»СЋС‡Р°РµРј СѓРїСЂР°РІР»РµРЅРёРµ РєР°РјРµСЂРѕР№
         if (_cameraController != null)
         {
             _cameraController.enabled = false;
         }
         else
         {
-            // Ищем снова если не нашли в Start
+            // РµСЃР»Рё РєР°РјРµСЂР° РµС‰С‘ РЅРµ РЅР°Р№РґРµРЅР° - РёС‰РµРј РµС‘ РїСЂСЏРјРѕ СЃРµР№С‡Р°СЃ
             _cameraController = FindObjectOfType<CameraController>();
             if (_cameraController != null)
                 _cameraController.enabled = false;
         }
 
-        // Отключаем управление персонажем
+        // РѕС‚РєР»СЋС‡Р°РµРј СѓРїСЂР°РІР»РµРЅРёРµ РїРµСЂСЃРѕРЅР°Р¶РµРј
         if (_playerController != null)
         {
             _playerController.enabled = false;
@@ -91,13 +125,13 @@ public class ESCMenu : MonoBehaviour
 
     private void EnableControls()
     {
-        // Включаем управление камерой
+        // РІРєР»СЋС‡Р°РµРј СѓРїСЂР°РІР»РµРЅРёРµ РєР°РјРµСЂРѕР№
         if (_cameraController != null)
         {
             _cameraController.enabled = true;
         }
 
-        // Включаем управление персонажем
+        // РІРєР»СЋС‡Р°РµРј СѓРїСЂР°РІР»РµРЅРёРµ РїРµСЂСЃРѕРЅР°Р¶РµРј
         if (_playerController != null)
         {
             _playerController.enabled = true;
@@ -111,13 +145,13 @@ public class ESCMenu : MonoBehaviour
 
     public void ReturnToMenu()
     {
-        Debug.Log("Возвращаемся в главное меню...");
+        Debug.Log("Р’РѕР·РІСЂР°С‰Р°РµРјСЃСЏ РІ РіР»Р°РІРЅРѕРµ РјРµРЅСЋ...");
 
-        // Снимаем паузу и включаем управление перед загрузкой
+        // РІРѕСЃСЃС‚Р°РЅР°РІР»РёРІР°РµРј РІСЂРµРјСЏ Рё СѓРїСЂР°РІР»РµРЅРёРµ
         Time.timeScale = 1f;
         EnableControls();
 
-        // Загружаем главное меню
+        // Р·Р°РіСЂСѓР¶Р°РµРј РіР»Р°РІРЅРѕРµ РјРµРЅСЋ
         SceneManager.LoadScene(_menuSceneName);
     }
 
@@ -128,9 +162,9 @@ public class ESCMenu : MonoBehaviour
 
     public void QuitGame()
     {
-        Debug.Log("Выход из игры");
+        Debug.Log("Р’С‹С…РѕРґ РёР· РёРіСЂС‹");
 
-        // Снимаем паузу перед выходом
+        // РІРѕСЃСЃС‚Р°РЅР°РІР»РёРІР°РµРј РІСЂРµРјСЏ
         Time.timeScale = 1f;
 
 #if UNITY_EDITOR
@@ -140,20 +174,21 @@ public class ESCMenu : MonoBehaviour
 #endif
     }
 
-    // Методы для управления курсором
+    // Р±Р»РѕРєРёСЂСѓРµРј РєСѓСЂСЃРѕСЂ РІ РёРіСЂРѕРІС‹С… СЃС†РµРЅР°С…
     private void LockCursor()
     {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
 
+    // РѕСЃРІРѕР±РѕР¶РґР°РµРј РєСѓСЂСЃРѕСЂ РґР»СЏ РјРµРЅСЋ
     private void UnlockCursor()
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
 
-    // Автоматически разблокируем курсор при выходе из игры
+    // РїСЂРё РІС‹С…РѕРґРµ РёР· РёРіСЂС‹ РєСѓСЂСЃРѕСЂ РЅСѓР¶РЅРѕ РІРµСЂРЅСѓС‚СЊ РІ РЅРѕСЂРјР°Р»СЊРЅРѕРµ СЃРѕСЃС‚РѕСЏРЅРёРµ
     void OnApplicationQuit()
     {
         UnlockCursor();

@@ -1,0 +1,689 @@
+{
+  "cell": 256,
+  "columns": 10,
+  "rows": 12,
+  "size": [
+    2560,
+    3072
+  ],
+  "icons": {
+    "armor_boots": {
+      "x": 0,
+      "y": 2816,
+      "width": 256,
+      "height": 256
+    },
+    "armor_gloves": {
+      "x": 256,
+      "y": 2816,
+      "width": 256,
+      "height": 256
+    },
+    "armor_helmet": {
+      "x": 512,
+      "y": 2816,
+      "width": 256,
+      "height": 256
+    },
+    "armor_pants": {
+      "x": 768,
+      "y": 2816,
+      "width": 256,
+      "height": 256
+    },
+    "armor_vest": {
+      "x": 1024,
+      "y": 2816,
+      "width": 256,
+      "height": 256
+    },
+    "mat_bolt": {
+      "x": 1280,
+      "y": 2816,
+      "width": 256,
+      "height": 256
+    },
+    "mat_glass": {
+      "x": 1536,
+      "y": 2816,
+      "width": 256,
+      "height": 256
+    },
+    "mat_metal": {
+      "x": 1792,
+      "y": 2816,
+      "width": 256,
+      "height": 256
+    },
+    "mat_plastic": {
+      "x": 2048,
+      "y": 2816,
+      "width": 256,
+      "height": 256
+    },
+    "mat_rubber": {
+      "x": 2304,
+      "y": 2816,
+      "width": 256,
+      "height": 256
+    },
+    "mat_wood": {
+      "x": 0,
+      "y": 2560,
+      "width": 256,
+      "height": 256
+    },
+    "part_Axle_L": {
+      "x": 256,
+      "y": 2560,
+      "width": 256,
+      "height": 256
+    },
+    "part_Bumper_Front": {
+      "x": 512,
+      "y": 2560,
+      "width": 256,
+      "height": 256
+    },
+    "part_Bumper_Rear": {
+      "x": 768,
+      "y": 2560,
+      "width": 256,
+      "height": 256
+    },
+    "part_Door_FL": {
+      "x": 1024,
+      "y": 2560,
+      "width": 256,
+      "height": 256
+    },
+    "part_Door_RL": {
+      "x": 1280,
+      "y": 2560,
+      "width": 256,
+      "height": 256
+    },
+    "part_Endlink_L": {
+      "x": 1536,
+      "y": 2560,
+      "width": 256,
+      "height": 256
+    },
+    "part_Exhaust_Clamp_L_1": {
+      "x": 1792,
+      "y": 2560,
+      "width": 256,
+      "height": 256
+    },
+    "part_Exhaust_Hanger_L_1": {
+      "x": 2048,
+      "y": 2560,
+      "width": 256,
+      "height": 256
+    },
+    "part_Exhaust_Main_F": {
+      "x": 2304,
+      "y": 2560,
+      "width": 256,
+      "height": 256
+    },
+    "part_Exhaust_Resonator": {
+      "x": 0,
+      "y": 2304,
+      "width": 256,
+      "height": 256
+    },
+    "part_Exhaust_Split_L": {
+      "x": 256,
+      "y": 2304,
+      "width": 256,
+      "height": 256
+    },
+    "part_Exhaust_Tip_L1": {
+      "x": 512,
+      "y": 2304,
+      "width": 256,
+      "height": 256
+    },
+    "part_Fender_FL": {
+      "x": 768,
+      "y": 2304,
+      "width": 256,
+      "height": 256
+    },
+    "part_FogLights_L": {
+      "x": 1024,
+      "y": 2304,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_BrakeCaliper_L": {
+      "x": 1280,
+      "y": 2304,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_BrakeDisc_L": {
+      "x": 1536,
+      "y": 2304,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_Hub_L": {
+      "x": 1792,
+      "y": 2304,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_Knuckle_L": {
+      "x": 2048,
+      "y": 2304,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_LowerArm_L": {
+      "x": 2304,
+      "y": 2304,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_RackBoot_L": {
+      "x": 0,
+      "y": 2048,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_Spring_L": {
+      "x": 256,
+      "y": 2048,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_SteeringRack": {
+      "x": 512,
+      "y": 2048,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_StrutBody_L": {
+      "x": 768,
+      "y": 2048,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_StrutPiston_L": {
+      "x": 1024,
+      "y": 2048,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_Subframe": {
+      "x": 1280,
+      "y": 2048,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_SwayBar": {
+      "x": 1536,
+      "y": 2048,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_SwayLink_L": {
+      "x": 1792,
+      "y": 2048,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_TieRod_L": {
+      "x": 2048,
+      "y": 2048,
+      "width": 256,
+      "height": 256
+    },
+    "part_Front_UpperArm_L": {
+      "x": 2304,
+      "y": 2048,
+      "width": 256,
+      "height": 256
+    },
+    "part_Fuel_Tank_L": {
+      "x": 0,
+      "y": 1792,
+      "width": 256,
+      "height": 256
+    },
+    "part_Fuel_Tank_Strap_R_2": {
+      "x": 256,
+      "y": 1792,
+      "width": 256,
+      "height": 256
+    },
+    "part_Glass_Hatch": {
+      "x": 512,
+      "y": 1792,
+      "width": 256,
+      "height": 256
+    },
+    "part_Glass_Hatch_Outer": {
+      "x": 768,
+      "y": 1792,
+      "width": 256,
+      "height": 256
+    },
+    "part_Glass_Rear": {
+      "x": 1024,
+      "y": 1792,
+      "width": 256,
+      "height": 256
+    },
+    "part_Glass_Side_FL": {
+      "x": 1280,
+      "y": 1792,
+      "width": 256,
+      "height": 256
+    },
+    "part_Glass_Side_RL": {
+      "x": 1536,
+      "y": 1792,
+      "width": 256,
+      "height": 256
+    },
+    "part_Glass_Windshield_Inner": {
+      "x": 1792,
+      "y": 1792,
+      "width": 256,
+      "height": 256
+    },
+    "part_Grille_Lower": {
+      "x": 2048,
+      "y": 1792,
+      "width": 256,
+      "height": 256
+    },
+    "part_Grille_Upper": {
+      "x": 2304,
+      "y": 1792,
+      "width": 256,
+      "height": 256
+    },
+    "part_Hatch": {
+      "x": 0,
+      "y": 1536,
+      "width": 256,
+      "height": 256
+    },
+    "part_Headlight_FL_Lens 1": {
+      "x": 256,
+      "y": 1536,
+      "width": 256,
+      "height": 256
+    },
+    "part_Hood": {
+      "x": 512,
+      "y": 1536,
+      "width": 256,
+      "height": 256
+    },
+    "part_Lower_Control_Arm_L": {
+      "x": 768,
+      "y": 1536,
+      "width": 256,
+      "height": 256
+    },
+    "part_Mirror_FL": {
+      "x": 1024,
+      "y": 1536,
+      "width": 256,
+      "height": 256
+    },
+    "part_Mirror_FL_Mount": {
+      "x": 1280,
+      "y": 1536,
+      "width": 256,
+      "height": 256
+    },
+    "part_Rear_Diff": {
+      "x": 1536,
+      "y": 1536,
+      "width": 256,
+      "height": 256
+    },
+    "part_Rear_Knuckle_L": {
+      "x": 1792,
+      "y": 1536,
+      "width": 256,
+      "height": 256
+    },
+    "part_Rear_Spring_L": {
+      "x": 2048,
+      "y": 1536,
+      "width": 256,
+      "height": 256
+    },
+    "part_Rear_Strut_Body_L": {
+      "x": 2304,
+      "y": 1536,
+      "width": 256,
+      "height": 256
+    },
+    "part_Rear_Strut_Piston_L": {
+      "x": 0,
+      "y": 1280,
+      "width": 256,
+      "height": 256
+    },
+    "part_Rear_Subframe": {
+      "x": 256,
+      "y": 1280,
+      "width": 256,
+      "height": 256
+    },
+    "part_Rear_SwayBar": {
+      "x": 512,
+      "y": 1280,
+      "width": 256,
+      "height": 256
+    },
+    "part_Roof": {
+      "x": 768,
+      "y": 1280,
+      "width": 256,
+      "height": 256
+    },
+    "part_SK_Cabin_Shell2": {
+      "x": 1024,
+      "y": 1280,
+      "width": 256,
+      "height": 256
+    },
+    "part_SK_Cabin_mirror": {
+      "x": 1280,
+      "y": 1280,
+      "width": 256,
+      "height": 256
+    },
+    "part_SK_DoorPanel_FL": {
+      "x": 1536,
+      "y": 1280,
+      "width": 256,
+      "height": 256
+    },
+    "part_SK_RearLiner_RL": {
+      "x": 1792,
+      "y": 1280,
+      "width": 256,
+      "height": 256
+    },
+    "part_SK_RoofTrim": {
+      "x": 2048,
+      "y": 1280,
+      "width": 256,
+      "height": 256
+    },
+    "part_SK_SteeringWheel_Mesh": {
+      "x": 2304,
+      "y": 1280,
+      "width": 256,
+      "height": 256
+    },
+    "part_Skirt_L": {
+      "x": 0,
+      "y": 1024,
+      "width": 256,
+      "height": 256
+    },
+    "part_Taillight_Center_L": {
+      "x": 256,
+      "y": 1024,
+      "width": 256,
+      "height": 256
+    },
+    "part_Taillight_Center_Lens_L": {
+      "x": 512,
+      "y": 1024,
+      "width": 256,
+      "height": 256
+    },
+    "part_Taillight_L": {
+      "x": 768,
+      "y": 1024,
+      "width": 256,
+      "height": 256
+    },
+    "part_Taillight_L_Lens": {
+      "x": 1024,
+      "y": 1024,
+      "width": 256,
+      "height": 256
+    },
+    "part_Trailing_Arm_L": {
+      "x": 1280,
+      "y": 1024,
+      "width": 256,
+      "height": 256
+    },
+    "part_Underbody": {
+      "x": 1536,
+      "y": 1024,
+      "width": 256,
+      "height": 256
+    },
+    "part_Upper_Control_Arm_L": {
+      "x": 1792,
+      "y": 1024,
+      "width": 256,
+      "height": 256
+    },
+    "part_Vent_Front_L": {
+      "x": 2048,
+      "y": 1024,
+      "width": 256,
+      "height": 256
+    },
+    "part_Wheel_FL_Bolts": {
+      "x": 2304,
+      "y": 1024,
+      "width": 256,
+      "height": 256
+    },
+    "part_Wheel_FL_Rim": {
+      "x": 0,
+      "y": 768,
+      "width": 256,
+      "height": 256
+    },
+    "part_Wheel_FL_Tire": {
+      "x": 256,
+      "y": 768,
+      "width": 256,
+      "height": 256
+    },
+    "semi_axle": {
+      "x": 512,
+      "y": 768,
+      "width": 256,
+      "height": 256
+    },
+    "semi_brake_caliper": {
+      "x": 768,
+      "y": 768,
+      "width": 256,
+      "height": 256
+    },
+    "semi_brake_disc": {
+      "x": 1024,
+      "y": 768,
+      "width": 256,
+      "height": 256
+    },
+    "semi_cabin_shell": {
+      "x": 1280,
+      "y": 768,
+      "width": 256,
+      "height": 256
+    },
+    "semi_control_arm": {
+      "x": 1536,
+      "y": 768,
+      "width": 256,
+      "height": 256
+    },
+    "semi_door_panel": {
+      "x": 1792,
+      "y": 768,
+      "width": 256,
+      "height": 256
+    },
+    "semi_exhaust_clamp": {
+      "x": 2048,
+      "y": 768,
+      "width": 256,
+      "height": 256
+    },
+    "semi_exhaust_pipe": {
+      "x": 2304,
+      "y": 768,
+      "width": 256,
+      "height": 256
+    },
+    "semi_glass_pane": {
+      "x": 0,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    "semi_headlight": {
+      "x": 256,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    "semi_hub": {
+      "x": 512,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    "semi_knuckle": {
+      "x": 768,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    "semi_lens": {
+      "x": 1024,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    "semi_metal_frame": {
+      "x": 1280,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    "semi_metal_plate": {
+      "x": 1536,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    "semi_metal_rod": {
+      "x": 1792,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    "semi_mirror": {
+      "x": 2048,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    "semi_muffler": {
+      "x": 2304,
+      "y": 512,
+      "width": 256,
+      "height": 256
+    },
+    "semi_plastic_bumper": {
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    "semi_rubber_hose": {
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    "semi_rubber_tire": {
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    "semi_shock": {
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    "semi_soft_goods": {
+      "x": 1024,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    "semi_spring": {
+      "x": 1280,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    "semi_steering_wheel": {
+      "x": 1536,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    "semi_subframe": {
+      "x": 1792,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    "semi_swaybar": {
+      "x": 2048,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    "semi_swaylink": {
+      "x": 2304,
+      "y": 256,
+      "width": 256,
+      "height": 256
+    },
+    "semi_taillight": {
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256
+    },
+    "semi_wood_plank": {
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256
+    },
+    "tool_workbench": {
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256
+    }
+  }
+}

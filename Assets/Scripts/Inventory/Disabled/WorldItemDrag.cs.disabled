@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using Apocrife.Core;
+
+namespace Apocrife.Inventory
+{
+    /// <summary>
+    /// ПЕРЕНОС ПРЕДМЕТОВ ИЗ МИРА В ИНВЕНТАРЬ - СКРЫТ, НО КОД СОХРАНЁН.
+    ///
+    /// Файл переименован в .cs.disabled, поэтому Unity его не компилирует
+    /// и функция не работает. Код рабочий и проверен - если понадобится,
+    /// вернуть его можно за два шага:
+    ///
+    ///  1) переименовать файл обратно в WorldItemDrag.cs
+    ///     (положить его в Assets/Scripts/Inventory/ - не обязательно,
+    ///      Unity соберёт скрипт из любой папки внутри Assets);
+    ///
+    ///  2) в дев-меню добавить кнопку вызова WorldItemDrag.Toggle()
+    ///     и в WorldItemDrag задать Enabled = true по умолчанию
+    ///     (сейчас перенос выключен флагом Enabled).
+    ///
+    /// Как работает перенос:
+    ///  - зажали ЛКМ над предметом в мире - предмет поднимается и идёт за курсором;
+    ///  - отпустили над слотом инвентаря - предмет переезжает в инвентарь;
+    ///  - отпустили в стороне - предмет остаётся лежать в мире.
+    ///
+    /// В игре курсор заблокирован, поэтому мышью можно тащить предметы только
+    /// пока открыто окно инвентаря - там курсор свободен.
+    ///
+    /// Предмет при переносе не пропадает: пока он «в руке», его коллайдеры
+    /// отключены, а если бросить мимо слота - он кладётся обратно на землю.
+    ///
+    /// Поддержка в других файлах осталась на месте:
+    ///  - ItemPickup.SetCarried() - отключает коллайдеры у переносимого предмета;
+    ///  - PlayerInventory.TryAddAt() - кладёт предмет в конкретный слот;
+    ///  - в InventoryUI затемнение окна не перехватывает клики
+    ///    (иначе предметы в мире нельзя было бы схватить).
+    /// </summary>
+    public class WorldItemDrag : MonoBehaviour
+    {
+        public static WorldItemDrag Instance { get; private set; }
+
+        /// <summary>
+        /// Включён ли перенос предметов из мира в инвентарь.
+        /// Пока выключен - функция скрыта от игрока, но код остаётся
+        /// на месте: включить можно одним переключателем (дев-меню).
+        /// </summary>
+        public static bool Enabled { get; private set; }
+
+        /// <summary>Переключить перенос из мира.</summary>
+        public static void Toggle()
+        {
+            Enabled = !Enabled;
+        }
+
+        [Header("Перенос предмета")]
+        [Tooltip("На каком расстоянии от камеры висит переносимый предмет, метры")]
+        public float carryDistance = 1.7f;
+        [Tooltip("На каком расстоянии от камеры можно схватить предмет, метры")]
+        public float grabDistance = 7f;
+        [Tooltip("Насколько предмет опускается при переносе, метры")]
+        public float carryDrop = 0.25f;
+        [Tooltip("Отступ от земли при броске, метры")]
+        public float groundOffset = 0.02f;
+
+        private ItemPickup _dragging;
+
+        /// <summary>Предмет, который сейчас переносят (null - ничего не переносят).</summary>
+        public ItemPickup Dragging => _dragging;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Bootstrap()
+        {
+            if (Instance != null) return;
+
+            GameObject go = new GameObject("WorldItemDrag");
+            DontDestroyOnLoad(go);
+            go.AddComponent<WorldItemDrag>();
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        private void Update()
+        {
+            // перенос пока скрыт от игрока - вернуть его можно переключателем
+            if (!Enabled)
+            {
+                CancelDrag();
+                return;
+            }
+
+            // курсор свободен только при открытом инвентаре
+            if (!InventoryUI.AnyOpen)
+            {
+                CancelDrag();
+                return;
+            }
+
+            if (_dragging == null)
+            {
+                if (Input.GetMouseButtonDown(0)) TryGrab();
+                return;
+            }
+
+            CarryToCursor();
+
+            if (Input.GetMouseButtonUp(0)) Drop();
+        }
+
+        // ------------------------------------------------------------------ захват
+
+        private void TryGrab()
+        {
+            // клик по интерфейсу - это не предмет в мире
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+
+            ItemPickup pickup = FindPickupAtPointer();
+            if (pickup == null) return;
+
+            _dragging = pickup;
+            pickup.SetHighlighted(false);
+            pickup.SetCarried(true);
+        }
+
+        /// <summary>Предмет под курсором в мире (если он там есть).</summary>
+        private ItemPickup FindPickupAtPointer()
+        {
+            Camera cam = GameCamera.Find();
+            if (cam == null) return null;
+
+            Ray ray = cam.ScreenPointToRay(Input.mousePosition);
+            RaycastHit[] hits = Physics.RaycastAll(ray, grabDistance, ~0, QueryTriggerInteraction.Collide);
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            Transform player = PlayerLookup.Find();
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider col = hits[i].collider;
+                if (col == null) continue;
+                if (player != null && col.transform.IsChildOf(player)) continue;
+
+                ItemPickup pickup = col.GetComponentInParent<ItemPickup>();
+                if (pickup == null || !pickup.IsAvailable) continue;
+
+                return pickup;
+            }
+
+            return null;
+        }
+
+        // ------------------------------------------------------------------ перенос
+
+        private void CarryToCursor()
+        {
+            if (_dragging == null) return;
+
+            Camera cam = GameCamera.Find();
+            if (cam == null) return;
+
+            Ray ray = cam.ScreenPointToRay(Input.mousePosition);
+            _dragging.transform.position = ray.GetPoint(carryDistance) + Vector3.down * carryDrop;
+        }
+
+        // ------------------------------------------------------------------ броск
+
+        private void Drop()
+        {
+            ItemPickup pickup = _dragging;
+            if (pickup == null) return;
+
+            _dragging = null;
+            pickup.SetCarried(false);
+
+            InventorySlotView slot = FindSlotAtPointer();
+            if (slot != null && !slot.IsArmorSlot && slot.slotIndex >= 0)
+            {
+                PlayerInventory inv = PlayerInventory.Instance;
+                if (inv != null && inv.TryAddAt(slot.slotIndex, pickup.definition, pickup.amount))
+                {
+                    Destroy(pickup.gameObject);
+                    return;
+                }
+            }
+
+            // мимо слота - кладём обратно на землю
+            PlaceOnGround(pickup);
+        }
+
+        /// <summary>Отменить перенос: предмет кладётся на землю, а не пропадает.</summary>
+        private void CancelDrag()
+        {
+            ItemPickup pickup = _dragging;
+            if (pickup == null) return;
+
+            _dragging = null;
+            pickup.SetCarried(false);
+            PlaceOnGround(pickup);
+        }
+
+        private void PlaceOnGround(ItemPickup pickup)
+        {
+            Vector3 from = pickup.transform.position;
+
+            RaycastHit hit;
+            if (Physics.Raycast(from + Vector3.up * 2f, Vector3.down, out hit, 12f))
+            {
+                pickup.transform.position = hit.point + Vector3.up * groundOffset;
+            }
+            else
+            {
+                pickup.transform.position = from;
+            }
+        }
+
+        /// <summary>Слот инвентаря под курсором (если курсор над слотом).</summary>
+        private static InventorySlotView FindSlotAtPointer()
+        {
+            if (EventSystem.current == null) return null;
+
+            PointerEventData data = new PointerEventData(EventSystem.current);
+            data.position = Input.mousePosition;
+
+            List<RaycastResult> results = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(data, results);
+
+            for (int i = 0; i < results.Count; i++)
+            {
+                if (results[i].gameObject == null) continue;
+
+                InventorySlotView view = results[i].gameObject.GetComponentInParent<InventorySlotView>();
+                if (view != null) return view;
+            }
+
+            return null;
+        }
+    }
+}

@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using Apocrife.Interaction;
 
 /// <summary>
 /// Посадка и высадка персонажа в машину.
@@ -9,9 +10,13 @@ using System.Collections.Generic;
 /// перехватывает WRXCarController, а камера переключается с камеры персонажа
 /// (Assets/Scripts/CameraController.cs) на камеру машины (WRXCarCamera).
 ///
+/// Клавиша F нажимается через систему взаимодействия по прицелу:
+/// когда машина попала под прицел, показывается подсказка
+/// "Нажмите F чтобы сесть в авто".
+///
 /// То же самое можно вызвать из кода: EnterVehicle() / ExitVehicle().
 /// </summary>
-public class WRXCarSeat : MonoBehaviour
+public class WRXCarSeat : InteractionTarget
 {
     [Header("Взаимодействие")]
     public KeyCode enterExitKey = KeyCode.F;
@@ -49,6 +54,10 @@ public class WRXCarSeat : MonoBehaviour
     void Awake()
     {
         carController = GetComponent<WRXCarController>();
+
+        // клавиша посадки/высадки работает через систему взаимодействия по прицелу
+        interactKey = enterExitKey;
+        maxDistance = interactDistance;
     }
 
     void Start()
@@ -56,7 +65,7 @@ public class WRXCarSeat : MonoBehaviour
         ResolvePlayer();
 
         // камера машины живёт на камере персонажа - обе на одном объекте
-        var mainCam = Camera.main;
+        var mainCam = Apocrife.Core.GameCamera.Find();
         if (mainCam != null)
         {
             carCamera = mainCam.GetComponent<WRXCarCamera>();
@@ -68,13 +77,32 @@ public class WRXCarSeat : MonoBehaviour
         if (carController != null) carController.SetInputEnabled(false);
     }
 
-    void Update()
-    {
-        if (enterExitKey == KeyCode.None) return;
-        if (!Input.GetKeyDown(enterExitKey)) return;
+    // ------------------------------------------------------------------ прицел
 
-        if (IsPlayerInside) ExitVehicle();
-        else TryEnterVehicle();
+    public override bool AlwaysAvailable => IsPlayerInside;
+
+    public override string Prompt
+    {
+        get
+        {
+            string action = IsPlayerInside ? "выйти из авто" : "сесть в авто";
+
+            if (interactKey == KeyCode.None) return action;
+            return "Нажмите " + interactKey.ToString() + " чтобы " + action;
+        }
+    }
+
+    /// <summary>Сесть в машину или выйти из неё по нажатию клавиши.</summary>
+    public override bool Interact()
+    {
+        if (IsPlayerInside)
+        {
+            ExitVehicle();
+            return true;
+        }
+
+        TryEnterVehicle();
+        return IsPlayerInside;
     }
 
     /// <summary>Сесть в машину, если персонаж рядом.</summary>
@@ -170,7 +198,7 @@ public class WRXCarSeat : MonoBehaviour
             return;
         }
 
-        var mainCam = Camera.main;
+        var mainCam = Apocrife.Core.GameCamera.Find();
         if (mainCam != null)
         {
             var camCtrl = mainCam.GetComponent<Muryotaisu.CameraController>();

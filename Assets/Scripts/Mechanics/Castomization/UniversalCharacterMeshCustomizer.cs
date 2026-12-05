@@ -42,17 +42,27 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
 
     private void Awake()
     {
-        // Настройка Синглтона, чтобы персонаж не уничтожался при переходе в игровой мир
-        if (Instance == null)
+        // Настройка Синглтона, чтобы персонаж не уничтожался при переходе в игровой мир.
+        // Если персонаж уже существует (повторный вход в сцену создания персонажа),
+        // новый экземпляр вытесняет старый. Раньше новый экземпляр уничтожал сам себя -
+        // из-за этого игрок пропадал с экрана.
+        if (Instance != null && Instance != this)
         {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
+            UniversalCharacterMeshCustomizer old = Instance;
+            Instance = null;
+
+            if (old != null && old.gameObject != gameObject)
+                Destroy(old.gameObject);
         }
-        else
-        {
-            Destroy(gameObject);
-            return;
-        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void Start()
@@ -68,24 +78,24 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        if (!enableDebugKeys) return;
+    //private void Update()
+    //{
+    //    if (!enableDebugKeys) return;
 
-        // --- DEBUG TEST KEYS ---
-        if (Input.GetKeyDown(KeyCode.Alpha1)) SetMale();
-        if (Input.GetKeyDown(KeyCode.Alpha2)) SetFemale();
-        if (Input.GetKeyDown(KeyCode.H)) Next(CharacterPartCategory.Hair);
-        if (Input.GetKeyDown(KeyCode.B)) Next(CharacterPartCategory.FacialHair);
-        if (Input.GetKeyDown(KeyCode.T)) Next(CharacterPartCategory.Torso);
-        if (Input.GetKeyDown(KeyCode.L)) Next(CharacterPartCategory.Legs);
-        if (Input.GetKeyDown(KeyCode.G)) Next(CharacterPartCategory.Head);
-        if (Input.GetKeyDown(KeyCode.R)) Randomize();
+    //    // --- DEBUG TEST KEYS ---
+    //    if (Input.GetKeyDown(KeyCode.Alpha1)) SetMale();
+    //    if (Input.GetKeyDown(KeyCode.Alpha2)) SetFemale();
+    //    if (Input.GetKeyDown(KeyCode.H)) Next(CharacterPartCategory.Hair);
+    //    if (Input.GetKeyDown(KeyCode.B)) Next(CharacterPartCategory.FacialHair);
+    //    if (Input.GetKeyDown(KeyCode.T)) Next(CharacterPartCategory.Torso);
+    //    if (Input.GetKeyDown(KeyCode.L)) Next(CharacterPartCategory.Legs);
+    //    if (Input.GetKeyDown(KeyCode.G)) Next(CharacterPartCategory.Head);
+    //    if (Input.GetKeyDown(KeyCode.R)) Randomize();
 
-        // Быстрые клавиши для проверки сохранения/загрузки в редакторе
-        if (Input.GetKeyDown(KeyCode.S)) SaveCharacter();
-        if (Input.GetKeyDown(KeyCode.O)) LoadCharacter();
-    }
+    //    // Быстрые клавиши для проверки сохранения/загрузки в редакторе
+    //    if (Input.GetKeyDown(KeyCode.S)) SaveCharacter();
+    //    if (Input.GetKeyDown(KeyCode.O)) LoadCharacter();
+    //}
 
     // -------------------------
     // СОХРАНЕНИЕ И ЗАГРУЗКА (PlayerPrefs)
@@ -314,6 +324,7 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
     }
     public void GoToGameScene()
     {
+        SaveCharacter();
         SceneManager.LoadScene("Game");
     }
 

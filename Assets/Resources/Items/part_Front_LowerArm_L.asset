@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f8db4707881967438c2b05e78e84c83, type: 3}
+  m_Name: part_Front_LowerArm_L
+  m_EditorClassIdentifier: 
+  id: part_Front_LowerArm_L
+  displayName: "\u0420\u044B\u0447\u0430\u0433 \u043D\u0438\u0436\u043D\u0438\u0439
+    \u043F\u0435\u0440\u0435\u0434\u043D\u0438\u0439 \u043B\u0435\u0432\u044B\u0439"
+  description: "\u041F\u0435\u0440\u0435\u0434\u043D\u044F\u044F \u043F\u043E\u0434\u0432\u0435\u0441\u043A\u0430.
+    \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B: WRX_Susp_BlackMetal. \u041F\u043E\u043B\u0438\u0433\u043E\u043D\u043E\u0432:
+    1344."
+  category: 1
+  armorSlot: 0
+  maxStack: 1
+  weight: 1.344
+  icon: {fileID: 21300000, guid: 72ec880432280b54aa10987356281f20, type: 3}
+  worldPrefab: {fileID: 5730935741108313496, guid: 5a606afbcd9f9a74482a10825e847e21, type: 3}
+  placeablePrefab: {fileID: 0}
+  installAnchorName: Front_LowerArm_SIDE

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f8db4707881967438c2b05e78e84c83, type: 3}
+  m_Name: part_Exhaust_Split_L
+  m_EditorClassIdentifier: 
+  id: part_Exhaust_Split_L
+  displayName: "\u0420\u0430\u0437\u0440\u0435\u0437\u043A\u0430 \u0432\u044B\u0445\u043B\u043E\u043F\u0430
+    \u043B\u0435\u0432\u0430\u044F"
+  description: "\u0412\u044B\u0445\u043B\u043E\u043F. \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B:
+    WRX_Underbody_Exhaust. \u041F\u043E\u043B\u0438\u0433\u043E\u043D\u043E\u0432:
+    270."
+  category: 1
+  armorSlot: 0
+  maxStack: 1
+  weight: 0.27
+  icon: {fileID: 21300000, guid: a22061928c75d104a977ef3db41da091, type: 3}
+  worldPrefab: {fileID: 7882953815801740057, guid: 8807581813fae2145acbb0a55c495af8, type: 3}
+  placeablePrefab: {fileID: 0}
+  installAnchorName: Exhaust_Split_SIDE
