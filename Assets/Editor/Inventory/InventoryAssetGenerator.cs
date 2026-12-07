@@ -66,6 +66,57 @@ namespace Apocrife.EditorTools
             Debug.Log("[Inventory] Описаний предметов: " + items);
         }
 
+        [MenuItem("Apocrife/Inventory/4. Удалить снятые с крафта предметы")]
+        public static void RemoveRetiredItems()
+        {
+            int removed = DeleteRetiredItems();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            ItemRegistry.Reload();
+            Debug.Log("[Inventory] Удалено снятых с крафта предметов: " + removed);
+        }
+
+        /// <summary>
+        /// Удаляет ассеты предметов и их иконки, снятых с крафта.
+        /// 3D-модели (префабы) остаются в проекте.
+        /// </summary>
+        private static int DeleteRetiredItems()
+        {
+            HashSet<string> retired = RetiredItems.All;
+            if (retired.Count == 0) return 0;
+
+            int removed = 0;
+
+            // ассеты предметов
+            string[] guids = AssetDatabase.FindAssets("t:ItemDefinition", new[] { ItemsFolder });
+            for (int i = 0; i < guids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                ItemDefinition def = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+                if (def == null) continue;
+                if (!retired.Contains(def.SafeId)) continue;
+
+                if (AssetDatabase.DeleteAsset(path))
+                {
+                    removed++;
+                    Debug.Log("[Inventory] Удалён снятый с крафта предмет: " + def.SafeId);
+                }
+            }
+
+            // иконки
+            foreach (string id in retired)
+            {
+                string iconPath = IconFolder + "/" + id + ".png";
+                if (File.Exists(iconPath))
+                {
+                    AssetDatabase.DeleteAsset(iconPath);
+                    removed++;
+                }
+            }
+
+            return removed;
+        }
+
         // ------------------------------------------------------------------ предметы
 
         private struct ItemSpec
@@ -92,43 +143,23 @@ namespace Apocrife.EditorTools
             new ItemSpec { id = "mat_copper", name = "Медь", description = "Медный лом и обрезки проволоки. Идёт на проводку.", maxStack = 50, weight = 0.9f },
             new ItemSpec { id = "semi_molded_plastic", name = "Формованный пластик", description = "Отформованная пластиковая деталь. Бамперы, обшивка, оптика.", maxStack = 30, weight = 0.9f },
             new ItemSpec { id = "semi_wiring", name = "Проводка", description = "Жгут проводки с разъёмами. Свет, приборы, салон.", maxStack = 20, weight = 0.4f },
-            new ItemSpec { id = "semi_diff", name = "Редуктор", description = "Задний редуктор в сборе. Передаёт тягу на колёса.", maxStack = 8, weight = 3.5f },
-            new ItemSpec { id = "semi_steering_rack", name = "Рулевая рейка", description = "Рулевая рейка с картером и тягами в сборе.", maxStack = 8, weight = 2.8f },
-            new ItemSpec { id = "semi_fuel_tank", name = "Топливный бак (заготовка)", description = "Бак без штуцеров и хомутов. Основа топливной системы.", maxStack = 4, weight = 3f },
-            new ItemSpec { id = "semi_seat", name = "Каркас сиденья", description = "Каркас сиденья с направляющими. Основа для подушки.", maxStack = 8, weight = 2.5f },
-            new ItemSpec { id = "semi_dashboard", name = "Основа торпедо", description = "Каркас панели приборов с креплением торпедо.", maxStack = 6, weight = 2f },
 
             new ItemSpec { id = "semi_metal_plate", name = "Металлопрокат", description = "Ровный металлический лист. Резать и гнуть.", maxStack = 30, weight = 1.2f },
-            new ItemSpec { id = "semi_wood_plank", name = "Доска", description = "Обструганная доска.", maxStack = 30, weight = 0.9f },
             new ItemSpec { id = "semi_glass_pane", name = "Стеклянная плита", description = "Ровное стекло. Годится на остекление.", maxStack = 20, weight = 0.8f },
-            new ItemSpec { id = "semi_rubber_tire", name = "Покрышка", description = "Собранная шина. Ставится на колесо.", maxStack = 10, weight = 1.6f },
             new ItemSpec { id = "semi_metal_frame", name = "Рама из профиля", description = "Сварной каркас из профильной трубы.", maxStack = 10, weight = 2.0f },
-            new ItemSpec { id = "semi_plastic_bumper", name = "Пластиковый бампер", description = "Отформованный бампер из пластика.", maxStack = 6, weight = 1.4f },
 
             // промежуточные узлы: сырьё -> узел -> деталь
             new ItemSpec { id = "semi_metal_rod", name = "Металлический стержень", description = "Пруток круглого сечения. Стойки, тяги, пальцы, валы.", maxStack = 30, weight = 0.9f },
             new ItemSpec { id = "semi_spring", name = "Пружина подвески", description = "Витая пружина из прутка. Работает на подвеске.", maxStack = 20, weight = 0.7f },
-            new ItemSpec { id = "semi_shock", name = "Амортизатор", description = "Телескоп амортизатора: корпус, шток и сальник.", maxStack = 12, weight = 1.8f },
-            new ItemSpec { id = "semi_axle", name = "Приводной вал", description = "Приводной вал с крестовиной. Передаёт крутящий момент.", maxStack = 8, weight = 2.4f },
             new ItemSpec { id = "semi_brake_disc", name = "Тормозной диск", description = "Отлитый диск с вентиляцией. Основа тормозов.", maxStack = 12, weight = 2.6f },
             new ItemSpec { id = "semi_brake_caliper", name = "Тормозной суппорт", description = "Корпус суппорта с рабочими цилиндрами.", maxStack = 12, weight = 1.5f },
-            new ItemSpec { id = "semi_hub", name = "Ступица", description = "Ступица с подшипником. Держит колесо на цапфе.", maxStack = 12, weight = 1.6f },
-            new ItemSpec { id = "semi_knuckle", name = "Поворотный кулак", description = "Кулак с цапфой и площадкой для тормоза.", maxStack = 12, weight = 1.9f },
             new ItemSpec { id = "semi_control_arm", name = "Рычаг подвески", description = "Рычаг в сборе с сайлентблоками.", maxStack = 12, weight = 1.3f },
             new ItemSpec { id = "semi_subframe", name = "Подрамник", description = "Сварная рама крепления подвески.", maxStack = 4, weight = 4.5f },
             new ItemSpec { id = "semi_swaybar", name = "Стабилизатор", description = "Поперечная планка с рычагами. Снижает крены.", maxStack = 6, weight = 2.2f },
-            new ItemSpec { id = "semi_swaylink", name = "Тяжка стабилизатора", description = "Тяжка с втулками на концах.", maxStack = 16, weight = 0.4f },
             new ItemSpec { id = "semi_rubber_hose", name = "Патрубок", description = "Резиновый патрубок или шланг.", maxStack = 20, weight = 0.3f },
             new ItemSpec { id = "semi_exhaust_pipe", name = "Выхлопная труба", description = "Труба из нержавейки с приёмной трубой.", maxStack = 10, weight = 1.1f },
-            new ItemSpec { id = "semi_muffler", name = "Заготовка резонатора", description = "Глушитель-резонатор. Гасит звук.", maxStack = 6, weight = 2.6f },
-            new ItemSpec { id = "semi_exhaust_clamp", name = "Хомут выхлопа", description = "Хомут для стяжки выхлопных труб.", maxStack = 30, weight = 0.15f },
             new ItemSpec { id = "semi_cabin_shell", name = "Основа каркаса салона", description = "Каркас с усилениями под стёкла и двери.", maxStack = 4, weight = 5.0f },
-            new ItemSpec { id = "semi_door_panel", name = "Дверная панель", description = "Обшивка двери с картой и ручкой.", maxStack = 8, weight = 1.2f },
             new ItemSpec { id = "semi_lens", name = "Стекло оптики", description = "Оптическое стекло для фар и фонарей.", maxStack = 20, weight = 0.5f },
-            new ItemSpec { id = "semi_headlight", name = "Фара в сборе", description = "Корпус фары со стеклом и отражателем.", maxStack = 8, weight = 1.1f },
-            new ItemSpec { id = "semi_taillight", name = "Фонарь в сборе", description = "Корпус фонаря со стеклом.", maxStack = 8, weight = 0.9f },
-            new ItemSpec { id = "semi_mirror", name = "Зеркало", description = "Зеркало в корпусе с креплением.", maxStack = 10, weight = 0.6f },
-            new ItemSpec { id = "semi_steering_wheel", name = "Заготовка руля", description = "Руль с ободом и спицами.", maxStack = 6, weight = 1.4f },
             new ItemSpec { id = "semi_soft_goods", name = "Мягкие материалы", description = "Ткань, кожа и наполнитель для брони.", maxStack = 30, weight = 0.25f },
 
             new ItemSpec { id = "armor_helmet", name = "Шлем", description = "Каска. Защищает голову.", category = ItemCategory.Armor, armorSlot = ArmorSlotType.Head, maxStack = 1, weight = 1.2f },
@@ -157,80 +188,25 @@ namespace Apocrife.EditorTools
             { "Hatch", "Крышка багажника" },
             { "Skirt_L", "Порог левый" },
             { "Skirt_R", "Порог правый" },
-            { "Grille_Upper", "Решётка радиатора" },
-            { "Grille_Lower", "Решётка радиатора нижняя" },
             { "FogLights_L", "Противотуманка левая" },
             { "FogLights_R", "Противотуманная фара правая" },
-            { "Vent_Front_L", "Воздуховод передний левый" },
             { "Vent_Front_R", "Воздуховод передний правый" },
             { "Taillight_L", "Фонарь задний левый" },
-            { "Taillight_L_Lens", "Стекло фонаря заднего левого" },
             { "Taillight_Center_L", "Фонарь задний центральный левый" },
-            { "Taillight_Center_Lens_L", "Стекло центрального фонаря" },
             { "Underbody", "Днище кузова" },
-            { "Fuel_Tank_L", "Топливный бак" },
-            { "Exhaust_Main_F", "Выпускной коллектор" },
-            { "Exhaust_Resonator", "Резонатор" },
-            { "Exhaust_Tip_L1", "Насадка выхлопа левая" },
-            { "Exhaust_Split_L", "Средняя труба выхлопа" },
-            { "Exhaust_Clamp_L_1", "Хомут выхлопа левый" },
-            { "Exhaust_Hanger_L_1", "Подвес выхлопа левый" },
             { "Glass_Windshield", "Лобовое стекло" },
             { "Glass_Windshield_Inner", "Лобовое стекло" },
-            { "Glass_Hatch_Outer", "Стекло багажника наружное" },
-            { "Headlight_FL_Lens 1", "Рассеиватель фары левой" },
             { "Mirror_FL", "Зеркало боковое левое" },
-            { "Mirror_FL_Mount", "Крепление зеркала левого" },
-            { "Front_Hub_L", "Ступица передняя левая" },
-            { "Front_Knuckle_L", "Поворотный кулак передний левый" },
-            { "Front_LowerArm_L", "Рычаг передний нижний левый" },
-            { "Front_UpperArm_L", "Рычаг передний верхний левый" },
-            { "Front_RackBoot_L", "Пыльник рулевой рейки" },
-            { "Front_Spring_L", "Пружина передняя левая" },
-            { "Front_SteeringRack", "Рулевая рейка" },
-            { "Front_Subframe", "Подрамник передний" },
-            { "Front_SwayBar", "Стабилизатор передний" },
-            { "Front_SwayLink_L", "Тяжка стабилизатора передняя левая" },
-            { "Front_TieRod_L", "Тяга рулевая левая" },
-            { "Fuel_Tank_Strap_R_2", "Хомут топливного бака правый" },
             { "Glass_Rear", "Заднее стекло" },
-            { "Glass_Side_FL", "Боковое стекло переднее левое" },
             { "Glass_Side_FR", "Боковое стекло переднее правое" },
-            { "Glass_Side_RL", "Боковое стекло заднее левое" },
             { "Glass_Side_RR", "Боковое стекло заднее правое" },
-            { "Glass_Hatch", "Стекло багажника" },
-            { "Wheel_FL_Rim", "Диск колёсный передний левый" },
             { "Wheel_FR_Rim", "Диск передний правый" },
             { "Wheel_RL_Rim", "Диск задний левый" },
             { "Wheel_RR_Rim", "Диск задний правый" },
-            { "Wheel_FL_Tire", "Шина передняя левая" },
             { "Wheel_FR_Tire", "Шина передняя правая" },
             { "Wheel_RL_Tire", "Шина задняя левая" },
             { "Wheel_RR_Tire", "Шина задняя правая" },
-            { "Wheel_FL_Bolts", "Болты колеса переднего левого" },
-            { "Front_BrakeCaliper_L", "Суппорт передний левый" },
-            { "Front_BrakeDisc_L", "Тормозной диск передний левый" },
-            { "Rear_Spring_L", "Пружина задняя левая" },
-            { "Rear_Strut_Body_L", "Амортизатор задний левый" },
-            { "Rear_Strut_Piston_L", "Шток задней стойки левый" },
-            { "Rear_Knuckle_L", "Поворотный кулак задний левый" },
-            { "Rear_SwayBar", "Стабилизатор задний" },
-            { "Rear_Subframe", "Подрамник задний" },
-            { "Rear_Diff", "Задний редуктор" },
-            { "Axle_L", "Привод задний левый" },
-            { "Trailing_Arm_L", "Рычаг задний левый" },
-            { "Lower_Control_Arm_L", "Рычаг задний нижний левый" },
-            { "Upper_Control_Arm_L", "Рычаг задний верхний левый" },
-            { "Endlink_L", "Эксцентриковая тяга задняя левая" },
-            { "Front_StrutBody_L", "Амортизатор передний левый" },
-            { "Front_StrutPiston_L", "Шток передней стойки левый" },
             { "Front_Strut_Brace_L", "Усилитель передней стойки левый" },
-            { "SK_Cabin_Shell2", "Каркас салона" },
-            { "SK_Cabin_mirror", "Зеркало салона" },
-            { "SK_DoorPanel_FL", "Обшивка двери передней левой" },
-            { "SK_RearLiner_RL", "Обшивка двери задней левой" },
-            { "SK_RoofTrim", "Обшивка потолка" },
-            { "SK_SteeringWheel_Mesh", "Руль" },
             { "SK_Console", "Центральная консоль" },
             { "SK_Engine", "Двигатель" },
             { "Salon", "Салон" },
@@ -241,21 +217,7 @@ namespace Apocrife.EditorTools
             { "Brakes", "Тормоза" },
             { "Wheel", "Колесо" },
             { "Exhaust", "Выхлоп" },
-            { "Fender_RL", "Крыло заднее левое" },
             { "Headlight_FL", "Фара передняя левая" },
-            { "TurnSignal_FL", "Поворотник передний левый" },
-            { "Hub_RL", "Ступица задняя левая" },
-            { "Axle_FL", "Привод передний левый" },
-            { "BrakeRotor_RL", "Тормозной диск задний левый" },
-            { "BrakeCaliper_RL", "Суппорт задний левый" },
-            { "Exhaust_Muffler_L", "Глушитель левый" },
-            { "Fuel_Filler_Neck", "Заливная горловина" },
-            { "Fuel_Tank_Strap_L_1", "Хомут бака передний левый" },
-            { "Fuel_Tank_Strap_L_2", "Хомут бака задний левый" },
-            { "SK_Dashboard_Mesh", "Торпедо" },
-            { "SK_Seat_FL", "Сиденье переднее левое" },
-            { "SK_Seat_RL", "Сиденье заднее левое" },
-            { "SK_Carpet", "Ковролин салона" },
         };
 
         [Serializable]
@@ -287,6 +249,7 @@ namespace Apocrife.EditorTools
             for (int i = 0; i < BaseItems.Length; i++)
             {
                 ItemSpec spec = BaseItems[i];
+                if (RetiredItems.Contains(spec.id)) continue;
                 ItemDefinition def = GetOrCreate(spec.id);
                 def.displayName = spec.name;
                 def.description = spec.description;
@@ -317,6 +280,7 @@ namespace Apocrife.EditorTools
                         if (p == null || string.IsNullOrEmpty(p.name)) continue;
 
                         string id = "part_" + p.name;
+                        if (RetiredItems.Contains(id)) continue;
                         ItemDefinition def = GetOrCreate(id);
 
                         def.displayName = GetDisplayName(p.name);

@@ -44,9 +44,23 @@ namespace Apocrife.Dev
 
         public string[] semiProducts =
         {
-            "semi_metal_plate", "semi_wood_plank", "semi_glass_pane",
-            "semi_rubber_tire", "semi_metal_frame", "semi_molded_plastic",
-            "semi_wiring", "semi_metal_rod"
+            "semi_brake_caliper",
+            "semi_brake_disc",
+            "semi_cabin_shell",
+            "semi_control_arm",
+            "semi_exhaust_pipe",
+            "semi_glass_pane",
+            "semi_lens",
+            "semi_metal_frame",
+            "semi_metal_plate",
+            "semi_metal_rod",
+            "semi_molded_plastic",
+            "semi_rubber_hose",
+            "semi_soft_goods",
+            "semi_spring",
+            "semi_subframe",
+            "semi_swaybar",
+            "semi_wiring",
         };
 
         private Canvas _canvas;
@@ -161,7 +175,7 @@ namespace Apocrife.Dev
 
             AddButton(list.transform, "Выдать сырьё x" + materialAmount, GiveMaterials);
             AddButton(list.transform, "Выдать полуфабрикаты x" + semiProductAmount, GiveSemiProducts);
-            AddButton(list.transform, "Выдать все детали машины", GiveAllParts);
+            AddButton(list.transform, "Выдать модули машины", GiveAllParts);
             AddButton(list.transform, "Выдать верстак", GiveWorkbench);
             AddButton(list.transform, "Заполнить инвентарь", FillInventory);
             AddButton(list.transform, "Очистить инвентарь", ClearInventory);
