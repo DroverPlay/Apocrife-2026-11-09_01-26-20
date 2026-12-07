@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: part_Fuel_Tank_L
   m_EditorClassIdentifier: 
   id: part_Fuel_Tank_L
-  displayName: "\u0422\u043E\u043F\u043B\u0438\u0432\u043D\u044B\u0439 \u0431\u0430\u043A
-    \u043B\u0435\u0432\u044B\u0439"
+  displayName: "\u0422\u043E\u043F\u043B\u0438\u0432\u043D\u044B\u0439 \u0431\u0430\u043A"
   description: "\u0414\u043D\u0438\u0449\u0435. \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B:
     WRX_Underbody_FuelTank. \u041F\u043E\u043B\u0438\u0433\u043E\u043D\u043E\u0432:
     188."

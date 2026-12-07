@@ -15,19 +15,17 @@ MonoBehaviour:
   id: tool_workbench
   displayName: "\u0412\u0435\u0440\u0441\u0442\u0430\u043A"
   description: "\u0418\u0437\u0433\u043E\u0442\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442\u0441\u044F
-    \u043D\u0430 \u0432\u0435\u0440\u0441\u0442\u0430\u043A\u0435 \u0438\u0437 \u043F\u0435\u0440\u0435\u0447\u0438\u0441\u043B\u0435\u043D\u043D\u044B\u0445
-    \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432."
+    \u0432\u0440\u0443\u0447\u043D\u0443\u044E \u0438\u0437 \u0431\u0430\u0437\u043E\u0432\u044B\u0445
+    \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432"
   category: "\u0418\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B"
   result: {fileID: 11400000, guid: 8a7564a6075299b4e9f48152b5a62e82, type: 2}
   resultAmount: 1
   ingredients:
-  - item: {fileID: 11400000, guid: 73306095c09b58941b3897df3ebfdead, type: 2}
-    count: 8
-  - item: {fileID: 11400000, guid: 92087bd25109d0448a3ceb38051121e0, type: 2}
-    count: 6
-  - item: {fileID: 11400000, guid: dfec46433815e494e9825775a35106d2, type: 2}
-    count: 10
+  - item: {fileID: 11400000, guid: 0fb38d5ea5665f1468a76cb59dfa5dbe, type: 2}
+    count: 4
+  - item: {fileID: 11400000, guid: 308b2bd900fac014a917f8c2b967cdc8, type: 2}
+    count: 4
   requiresWorkbench: 0
   requiredStationLevel: 1
   upgradesStation: 0
-  craftTime: 8
+  craftTime: 5

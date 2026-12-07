@@ -17,18 +17,22 @@ MonoBehaviour:
     \u043B\u0435\u0432\u0430\u044F"
   description: "\u0418\u0437\u0433\u043E\u0442\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442\u0441\u044F
     \u043D\u0430 \u0432\u0435\u0440\u0441\u0442\u0430\u043A\u0435 \u0438\u0437 \u043F\u0435\u0440\u0435\u0447\u0438\u0441\u043B\u0435\u043D\u043D\u044B\u0445
-    \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432."
+    \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432"
   category: "\u041A\u0443\u0437\u043E\u0432"
   result: {fileID: 11400000, guid: bb9e8cb39b34d4047bef2fa06ede67ba, type: 2}
   resultAmount: 1
   ingredients:
   - item: {fileID: 11400000, guid: 74ff52d26a68fcc429ce1f98afdcf201, type: 2}
-    count: 4
+    count: 1
+  - item: {fileID: 11400000, guid: 92087bd25109d0448a3ceb38051121e0, type: 2}
+    count: 2
   - item: {fileID: 11400000, guid: 791a8b4cd830bc3419e2aaaca72a44c1, type: 2}
     count: 1
+  - item: {fileID: 11400000, guid: 408469fc78933734b942b7cbb16a0884, type: 2}
+    count: 2
   - item: {fileID: 11400000, guid: dfec46433815e494e9825775a35106d2, type: 2}
-    count: 12
+    count: 4
   requiresWorkbench: 1
-  requiredStationLevel: 1
+  requiredStationLevel: 2
   upgradesStation: 0
-  craftTime: 10
+  craftTime: 5

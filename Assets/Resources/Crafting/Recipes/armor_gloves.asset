@@ -23,9 +23,9 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: 408469fc78933734b942b7cbb16a0884, type: 2}
     count: 1
-  - item: {fileID: 11400000, guid: dfec46433815e494e9825775a35106d2, type: 2}
-    count: 2
+  - item: {fileID: 11400000, guid: 1b7508368e15f564a8afd1ca8ae4d952, type: 2}
+    count: 1
   requiresWorkbench: 1
   requiredStationLevel: 1
   upgradesStation: 0
-  craftTime: 3
+  craftTime: 2

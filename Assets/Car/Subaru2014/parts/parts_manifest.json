@@ -987,6 +987,305 @@
         "Wheel_FL_Tire",
         "Wheel_FR_Tire"
       ]
+    },
+    {
+      "prefab": "Кузов/Fender_FL.prefab",
+      "name": "Fender_RL",
+      "folder": "Кузов",
+      "element": "Fender_RSIDE",
+      "side": "R",
+      "polygons": 532,
+      "material": "WRX_CarPaint",
+      "mesh": "Fender_RL",
+      "replaced": [
+        "Fender_RL"
+      ]
+    },
+    {
+      "prefab": "Оптика/Headlight_FL_Lens 1.prefab",
+      "name": "Headlight_FL",
+      "folder": "Оптика",
+      "element": "Headlight_FSIDE",
+      "side": "L",
+      "polygons": 528,
+      "material": "WRX_HeadlightLens",
+      "mesh": "Headlight_FL",
+      "replaced": [
+        "Headlight_FL"
+      ]
+    },
+    {
+      "prefab": "Оптика/Headlight_FL_Lens 1.prefab",
+      "name": "TurnSignal_FL",
+      "folder": "Оптика",
+      "element": "TurnSignal_FSIDE",
+      "side": "L",
+      "polygons": 528,
+      "material": "WRX_HeadlightLens",
+      "mesh": "TurnSignal_FL",
+      "replaced": [
+        "TurnSignal_FL"
+      ]
+    },
+    {
+      "prefab": "Передняя подвеска/Front_Hub_L.prefab",
+      "name": "Hub_RL",
+      "folder": "Задняя подвеска",
+      "element": "Hub_RSIDE",
+      "side": "R",
+      "polygons": 592,
+      "material": "WRX_Susp_Alu",
+      "mesh": "Hub_RL",
+      "replaced": [
+        "Hub_RL"
+      ]
+    },
+    {
+      "prefab": "Задняя подвеска/Axle_L.prefab",
+      "name": "Axle_FL",
+      "folder": "Передняя подвеска",
+      "element": "Axle_FSIDE",
+      "side": "L",
+      "polygons": 616,
+      "material": "WRX_Susp_Alu",
+      "mesh": "Axle_FL",
+      "replaced": [
+        "Axle_FL"
+      ]
+    },
+    {
+      "prefab": "Передняя подвеска/Front_BrakeDisc_L.prefab",
+      "name": "BrakeRotor_RL",
+      "folder": "Задняя подвеска",
+      "element": "BrakeRotor_RSIDE",
+      "side": "R",
+      "polygons": 608,
+      "material": "WRX_Susp_BrakeDisc",
+      "mesh": "BrakeRotor_RL",
+      "replaced": [
+        "BrakeRotor_RL"
+      ]
+    },
+    {
+      "prefab": "Передняя подвеска/Front_BrakeCaliper_L.prefab",
+      "name": "BrakeCaliper_RL",
+      "folder": "Задняя подвеска",
+      "element": "BrakeCaliper_RSIDE",
+      "side": "R",
+      "polygons": 536,
+      "material": "WRX_Susp_BrakeCaliper",
+      "mesh": "BrakeCaliper_RL",
+      "replaced": [
+        "BrakeCaliper_RL"
+      ]
+    },
+    {
+      "prefab": "Выхлоп/Exhaust_Resonator.prefab",
+      "name": "Exhaust_Muffler_L",
+      "folder": "Выхлоп",
+      "element": "Exhaust_Muffler_SIDE",
+      "side": "L",
+      "polygons": 428,
+      "material": "WRX_Underbody_Exhaust",
+      "mesh": "Exhaust_Muffler_L",
+      "replaced": [
+        "Exhaust_Muffler_L"
+      ]
+    },
+    {
+      "prefab": "Днище/Fuel_Tank_L.prefab",
+      "name": "Fuel_Filler_Neck",
+      "folder": "Днище",
+      "element": "Fuel_Tank_SIDE",
+      "side": "L",
+      "polygons": 188,
+      "material": "WRX_Underbody_FuelTank",
+      "mesh": "Fuel_Filler_Neck",
+      "replaced": [
+        "Fuel_Filler_Neck"
+      ]
+    },
+    {
+      "prefab": "Днище/Fuel_Tank_Strap_R_2.prefab",
+      "name": "Fuel_Tank_Strap_L_1",
+      "folder": "Днище",
+      "element": "Fuel_Tank_Strap_SIDE_1",
+      "side": "L",
+      "polygons": 172,
+      "material": "WRX_Underbody_Steel",
+      "mesh": "Fuel_Tank_Strap_L_1",
+      "replaced": [
+        "Fuel_Tank_Strap_L_1"
+      ]
+    },
+    {
+      "prefab": "Днище/Fuel_Tank_Strap_R_2.prefab",
+      "name": "Fuel_Tank_Strap_L_2",
+      "folder": "Днище",
+      "element": "Fuel_Tank_Strap_SIDE_2",
+      "side": "L",
+      "polygons": 172,
+      "material": "WRX_Underbody_Steel",
+      "mesh": "Fuel_Tank_Strap_L_2",
+      "replaced": [
+        "Fuel_Tank_Strap_L_2"
+      ]
+    },
+    {
+      "prefab": "Салон/SK_Cabin_Shell2.prefab",
+      "name": "SK_Dashboard_Mesh",
+      "folder": "Салон",
+      "element": "SK_Cabin_Shell2",
+      "side": "",
+      "polygons": 2545,
+      "material": "wrx_M_Interior_Max1",
+      "mesh": "SK_Dashboard_Mesh",
+      "replaced": [
+        "SK_Dashboard_Mesh"
+      ]
+    },
+    {
+      "prefab": "Салон/SK_Cabin_Shell2.prefab",
+      "name": "SK_Seat_FL",
+      "folder": "Салон",
+      "element": "SK_Seat_FSIDE",
+      "side": "F",
+      "polygons": 2545,
+      "material": "wrx_M_Interior_Max1",
+      "mesh": "SK_Seat_FL",
+      "replaced": [
+        "SK_Seat_FL"
+      ]
+    },
+    {
+      "prefab": "Салон/SK_Cabin_Shell2.prefab",
+      "name": "SK_Seat_RL",
+      "folder": "Салон",
+      "element": "SK_Seat_RSIDE",
+      "side": "R",
+      "polygons": 2545,
+      "material": "wrx_M_Interior_Max1",
+      "mesh": "SK_Seat_RL",
+      "replaced": [
+        "SK_Seat_RL"
+      ]
+    },
+    {
+      "prefab": "Салон/SK_Cabin_Shell2.prefab",
+      "name": "SK_Carpet",
+      "folder": "Салон",
+      "element": "SK_Cabin_Shell2",
+      "side": "",
+      "polygons": 2545,
+      "material": "wrx_M_Interior_Max1",
+      "mesh": "SK_Carpet",
+      "replaced": [
+        "SK_Carpet"
+      ]
+    },
+    {
+      "prefab": "Салон/SK_Cabin_Shell2.prefab",
+      "name": "Salon",
+      "folder": "Салон",
+      "element": "",
+      "side": "",
+      "polygons": 2545,
+      "material": "wrx_M_Interior_Max1",
+      "mesh": "Salon",
+      "replaced": [
+        "Salon"
+      ]
+    },
+    {
+      "prefab": "Передняя подвеска/Front_Subframe.prefab",
+      "name": "Front_Gear",
+      "folder": "Передняя подвеска",
+      "element": "",
+      "side": "F",
+      "polygons": 792,
+      "material": "WRX_Susp_BlackMetal",
+      "mesh": "Front_Gear",
+      "replaced": [
+        "Front_Gear"
+      ]
+    },
+    {
+      "prefab": "Задняя подвеска/Rear_Subframe.prefab",
+      "name": "Rear_Gear",
+      "folder": "Задняя подвеска",
+      "element": "",
+      "side": "R",
+      "polygons": 880,
+      "material": "WRX_Susp_BlackMetal",
+      "mesh": "Rear_Gear",
+      "replaced": [
+        "Rear_Gear"
+      ]
+    },
+    {
+      "prefab": "Передняя подвеска/Front_StrutBody_L.prefab",
+      "name": "Front_Suspension",
+      "folder": "Передняя подвеска",
+      "element": "",
+      "side": "F",
+      "polygons": 664,
+      "material": "WRX_Susp_Alu",
+      "mesh": "Front_Suspension",
+      "replaced": [
+        "Front_Suspension"
+      ]
+    },
+    {
+      "prefab": "Задняя подвеска/Rear_Strut_Body_L.prefab",
+      "name": "Rear_Suspension",
+      "folder": "Задняя подвеска",
+      "element": "",
+      "side": "R",
+      "polygons": 632,
+      "material": "WRX_Susp_Alu",
+      "mesh": "Rear_Suspension",
+      "replaced": [
+        "Rear_Suspension"
+      ]
+    },
+    {
+      "prefab": "Передняя подвеска/Front_BrakeDisc_L.prefab",
+      "name": "Brakes",
+      "folder": "Передняя подвеска",
+      "element": "",
+      "side": "F",
+      "polygons": 608,
+      "material": "WRX_Susp_BrakeDisc",
+      "mesh": "Brakes",
+      "replaced": [
+        "Brakes"
+      ]
+    },
+    {
+      "prefab": "Колёса/Wheel_FL_Rim.prefab",
+      "name": "Wheel",
+      "folder": "Колёса",
+      "element": "",
+      "side": "L",
+      "polygons": 3648,
+      "material": "WRX_Gold",
+      "mesh": "Wheel",
+      "replaced": [
+        "Wheel"
+      ]
+    },
+    {
+      "prefab": "Выхлоп/Exhaust_Resonator.prefab",
+      "name": "Exhaust",
+      "folder": "Выхлоп",
+      "element": "",
+      "side": "L",
+      "polygons": 428,
+      "material": "WRX_Underbody_Exhaust",
+      "mesh": "Exhaust",
+      "replaced": [
+        "Exhaust"
+      ]
     }
   ]
 }

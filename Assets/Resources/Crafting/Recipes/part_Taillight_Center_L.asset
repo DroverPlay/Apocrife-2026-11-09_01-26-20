@@ -22,11 +22,15 @@ MonoBehaviour:
   result: {fileID: 11400000, guid: 7364e284b4dfdf04bb4029deb5db4427, type: 2}
   resultAmount: 1
   ingredients:
-  - item: {fileID: 11400000, guid: 3ddf8954ee5125a4ca2c946317a0b4eb, type: 2}
+  - item: {fileID: 11400000, guid: 09a564c054d415a4c9c1e364214d2cb9, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: c36025bc44a08a34ab170b1859b90f08, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: 71241785de3f1594daa4143f8b1fcfb6, type: 2}
     count: 1
   - item: {fileID: 11400000, guid: dfec46433815e494e9825775a35106d2, type: 2}
-    count: 4
+    count: 2
   requiresWorkbench: 1
-  requiredStationLevel: 1
+  requiredStationLevel: 2
   upgradesStation: 0
-  craftTime: 4
+  craftTime: 3

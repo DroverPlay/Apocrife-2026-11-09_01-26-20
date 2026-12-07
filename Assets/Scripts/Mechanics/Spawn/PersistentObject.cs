@@ -19,6 +19,7 @@ public class PersistentObject : MonoBehaviour
 
     private void Awake()
     {
+        Application.targetFrameRate = 60;
         // Новый экземпляр персонажа вытесняет старый: иначе новый персонаж
         // уничтожал бы сам себя и игрок пропадал бы с экрана.
         if (instance != null && instance != this)

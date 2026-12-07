@@ -38,13 +38,15 @@ namespace Apocrife.Dev
         [Header("Что выдавать")]
         public string[] materials =
         {
-            "mat_metal", "mat_wood", "mat_glass", "mat_rubber", "mat_plastic", "mat_bolt"
+            "mat_metal", "mat_wood", "mat_glass", "mat_rubber", "mat_plastic",
+            "mat_bolt", "mat_copper"
         };
 
         public string[] semiProducts =
         {
             "semi_metal_plate", "semi_wood_plank", "semi_glass_pane",
-            "semi_rubber_tire", "semi_metal_frame", "semi_plastic_bumper"
+            "semi_rubber_tire", "semi_metal_frame", "semi_molded_plastic",
+            "semi_wiring", "semi_metal_rod"
         };
 
         private Canvas _canvas;

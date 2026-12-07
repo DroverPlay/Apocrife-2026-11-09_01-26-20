@@ -94,508 +94,242 @@ namespace Apocrife.EditorTools
             public float craftTime;
             /// <summary>Рецепт крафтится без верстака (по умолчанию верстак нужен).</summary>
             public bool noWorkbench;
+            /// <summary>Описание рецепта для UI (пусто - берётся дефолтное).</summary>
+            public string description;
             public int requiredStationLevel;
             public bool upgradesStation;
         }
 
         private static readonly RecipeSpec[] Specs =
         {
+
             // ============================================================ Полуфабрикаты
-            new RecipeSpec { id = "semi_metal_plate", name = "Металлопрокат", category = "Полуфабрикаты",
-                resultId = "semi_metal_plate", resultAmount = 1,
-                ingredientIds = new[] { "mat_metal" }, ingredientCounts = new[] { 3 }, craftTime = 2f },
-
-            new RecipeSpec { id = "semi_wood_plank", name = "Доска", category = "Полуфабрикаты",
-                resultId = "semi_wood_plank", resultAmount = 1,
-                ingredientIds = new[] { "mat_wood" }, ingredientCounts = new[] { 2 }, craftTime = 2f },
-
-            new RecipeSpec { id = "semi_glass_pane", name = "Стеклянная плита", category = "Полуфабрикаты",
-                resultId = "semi_glass_pane", resultAmount = 1,
-                ingredientIds = new[] { "mat_glass" }, ingredientCounts = new[] { 2 }, craftTime = 2.5f },
-
-            new RecipeSpec { id = "semi_rubber_tire", name = "Покрышка", category = "Полуфабрикаты",
-                resultId = "semi_rubber_tire", resultAmount = 1,
-                ingredientIds = new[] { "mat_rubber" }, ingredientCounts = new[] { 4 }, craftTime = 3f },
-
-            new RecipeSpec { id = "semi_plastic_bumper", name = "Пластиковый бампер", category = "Полуфабрикаты",
-                resultId = "semi_plastic_bumper", resultAmount = 1,
-                ingredientIds = new[] { "mat_plastic", "mat_bolt" }, ingredientCounts = new[] { 2, 4 }, craftTime = 3f },
-
-            new RecipeSpec { id = "semi_metal_frame", name = "Рама из профиля", category = "Полуфабрикаты",
-                resultId = "semi_metal_frame", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 4, 6 }, craftTime = 4f },
-
-            new RecipeSpec { id = "semi_metal_rod", name = "Металлический стержень", category = "Полуфабрикаты",
-                resultId = "semi_metal_rod", resultAmount = 1,
-                ingredientIds = new[] { "mat_metal" }, ingredientCounts = new[] { 2 }, craftTime = 2f },
-
-            new RecipeSpec { id = "semi_spring", name = "Пружина", category = "Полуфабрикаты",
-                resultId = "semi_spring", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "semi_shock", name = "Амортизатор", category = "Полуфабрикаты",
-                resultId = "semi_shock", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "semi_rubber_tire", "mat_bolt" },
-                ingredientCounts = new[] { 1, 1, 3 }, craftTime = 5f },
-
-            new RecipeSpec { id = "semi_axle", name = "Карданный вал", category = "Полуфабрикаты",
-                resultId = "semi_axle", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "semi_brake_disc", name = "Тормозной диск", category = "Полуфабрикаты",
-                resultId = "semi_brake_disc", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 2, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "semi_brake_caliper", name = "Тормозной суппорт", category = "Полуфабрикаты",
-                resultId = "semi_brake_caliper", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 1, 8 }, craftTime = 5f },
-
-            new RecipeSpec { id = "semi_hub", name = "Ступица", category = "Полуфабрикаты",
-                resultId = "semi_hub", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "semi_knuckle", name = "Поворотный кулак", category = "Полуфабрикаты",
-                resultId = "semi_knuckle", resultAmount = 1,
-                ingredientIds = new[] { "semi_hub", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 1, 1, 6 }, craftTime = 6f },
-
-            new RecipeSpec { id = "semi_control_arm", name = "Рычаг подвески", category = "Полуфабрикаты",
-                resultId = "semi_control_arm", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "semi_subframe", name = "Подрамник", category = "Полуфабрикаты",
-                resultId = "semi_subframe", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_frame", "mat_bolt" }, ingredientCounts = new[] { 2, 8 }, craftTime = 8f },
-
-            new RecipeSpec { id = "semi_swaybar", name = "Стабилизатор", category = "Полуфабрикаты",
-                resultId = "semi_swaybar", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "semi_swaylink", name = "Тяжка стабилизатора", category = "Полуфабрикаты",
-                resultId = "semi_swaylink", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 2.5f },
-
-            new RecipeSpec { id = "semi_rubber_hose", name = "Патрубок", category = "Полуфабрикаты",
-                resultId = "semi_rubber_hose", resultAmount = 1,
-                ingredientIds = new[] { "mat_rubber", "mat_bolt" }, ingredientCounts = new[] { 3, 1 }, craftTime = 2f },
-
             new RecipeSpec { id = "semi_exhaust_pipe", name = "Выхлопная труба", category = "Полуфабрикаты",
                 resultId = "semi_exhaust_pipe", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "semi_metal_plate" },
-                ingredientCounts = new[] { 1, 1 }, craftTime = 3f },
-
-            new RecipeSpec { id = "semi_muffler", name = "Резонатор", category = "Полуфабрикаты",
-                resultId = "semi_muffler", resultAmount = 1,
-                ingredientIds = new[] { "semi_exhaust_pipe", "semi_metal_plate" },
-                ingredientCounts = new[] { 1, 1 }, craftTime = 4f },
-
-            new RecipeSpec { id = "semi_exhaust_clamp", name = "Хомут выхлопа", category = "Полуфабрикаты",
-                resultId = "semi_exhaust_clamp", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 1 }, craftTime = 2f },
-
-            new RecipeSpec { id = "semi_cabin_shell", name = "Каркас салона", category = "Полуфабрикаты",
-                resultId = "semi_cabin_shell", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_frame", "semi_wood_plank", "mat_bolt" },
-                ingredientCounts = new[] { 2, 2, 8 }, craftTime = 8f },
-
-            new RecipeSpec { id = "semi_door_panel", name = "Дверная панель", category = "Полуфабрикаты",
-                resultId = "semi_door_panel", resultAmount = 1,
-                ingredientIds = new[] { "semi_wood_plank", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 1, 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "semi_lens", name = "Стекло оптики", category = "Полуфабрикаты",
-                resultId = "semi_lens", resultAmount = 1,
-                ingredientIds = new[] { "semi_glass_pane" }, ingredientCounts = new[] { 1 }, craftTime = 2f },
-
-            new RecipeSpec { id = "semi_headlight", name = "Фара в сборе", category = "Полуфабрикаты",
-                resultId = "semi_headlight", resultAmount = 1,
-                ingredientIds = new[] { "semi_lens", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 1, 1, 4 }, craftTime = 5f },
-
-            new RecipeSpec { id = "semi_taillight", name = "Фонарь в сборе", category = "Полуфабрикаты",
-                resultId = "semi_taillight", resultAmount = 1,
-                ingredientIds = new[] { "semi_lens", "semi_plastic_bumper", "mat_bolt" },
-                ingredientCounts = new[] { 1, 1, 4 }, craftTime = 5f },
-
-            new RecipeSpec { id = "semi_mirror", name = "Зеркало", category = "Полуфабрикаты",
-                resultId = "semi_mirror", resultAmount = 1,
-                ingredientIds = new[] { "semi_glass_pane", "semi_metal_plate" },
-                ingredientCounts = new[] { 1, 1 }, craftTime = 3f },
-
-            new RecipeSpec { id = "semi_steering_wheel", name = "Руль", category = "Полуфабрикаты",
-                resultId = "semi_steering_wheel", resultAmount = 1,
-                ingredientIds = new[] { "semi_rubber_tire", "semi_metal_rod" },
-                ingredientCounts = new[] { 1, 1 }, craftTime = 4f },
-
+                ingredientIds = new[] { "semi_metal_plate" }, ingredientCounts = new[] { 2 }, craftTime = 2.5f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_metal_rod", name = "Металлический стержень", category = "Полуфабрикаты",
+                resultId = "semi_metal_rod", resultAmount = 1,
+                ingredientIds = new[] { "mat_metal" }, ingredientCounts = new[] { 2 }, craftTime = 2f,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+            new RecipeSpec { id = "semi_metal_sheet", name = "Металлопрокат", category = "Полуфабрикаты",
+                resultId = "semi_metal_plate", resultAmount = 1,
+                ingredientIds = new[] { "mat_metal" }, ingredientCounts = new[] { 2 }, craftTime = 2f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
             new RecipeSpec { id = "semi_soft_goods", name = "Мягкие материалы", category = "Полуфабрикаты",
                 resultId = "semi_soft_goods", resultAmount = 1,
-                ingredientIds = new[] { "mat_wood", "mat_rubber" }, ingredientCounts = new[] { 2, 2 }, craftTime = 2.5f },
+                ingredientIds = new[] { "mat_plastic", "mat_rubber" }, ingredientCounts = new[] { 2, 2 }, craftTime = 2f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_bolts", name = "Набор болтов", category = "Полуфабрикаты",
+                resultId = "mat_bolt", resultAmount = 6,
+                ingredientIds = new[] { "mat_metal" }, ingredientCounts = new[] { 1 }, craftTime = 1.5f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_cabin_shell", name = "Основа каркаса салона", category = "Полуфабрикаты",
+                resultId = "semi_cabin_shell", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_frame", "semi_molded_plastic", "semi_soft_goods" }, ingredientCounts = new[] { 2, 2, 2 }, craftTime = 5f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_hose", name = "Патрубок", category = "Полуфабрикаты",
+                resultId = "semi_rubber_hose", resultAmount = 1,
+                ingredientIds = new[] { "mat_rubber" }, ingredientCounts = new[] { 2 }, craftTime = 1.5f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_subframe", name = "Подрамник", category = "Полуфабрикаты",
+                resultId = "semi_subframe", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_frame", "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 2, 2, 6 }, craftTime = 4.5f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_wiring", name = "Проводка", category = "Полуфабрикаты",
+                resultId = "semi_wiring", resultAmount = 1,
+                ingredientIds = new[] { "mat_copper", "mat_plastic" }, ingredientCounts = new[] { 2, 1 }, craftTime = 2f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_spring", name = "Пружина подвески", category = "Полуфабрикаты",
+                resultId = "semi_spring", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate" }, ingredientCounts = new[] { 2 }, craftTime = 2.5f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_profile_frame", name = "Рама из профиля", category = "Полуфабрикаты",
+                resultId = "semi_metal_frame", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 2, 4 }, craftTime = 3f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_control_arm", name = "Рычаг подвески", category = "Полуфабрикаты",
+                resultId = "semi_control_arm", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate", "semi_rubber_hose" }, ingredientCounts = new[] { 2, 1 }, craftTime = 3f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_swaybar", name = "Стабилизатор", category = "Полуфабрикаты",
+                resultId = "semi_swaybar", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 2, 2 }, craftTime = 4f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+            new RecipeSpec { id = "semi_optics_glass", name = "Стекло оптики", category = "Полуфабрикаты",
+                resultId = "semi_lens", resultAmount = 1,
+                ingredientIds = new[] { "semi_glass_pane", "semi_molded_plastic" }, ingredientCounts = new[] { 1, 1 }, craftTime = 2.5f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_glass_pane", name = "Стеклянная плита", category = "Полуфабрикаты",
+                resultId = "semi_glass_pane", resultAmount = 1,
+                ingredientIds = new[] { "mat_glass" }, ingredientCounts = new[] { 2 }, craftTime = 2f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_brake_rotor", name = "Тормозной диск", category = "Полуфабрикаты",
+                resultId = "semi_brake_disc", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate" }, ingredientCounts = new[] { 2 }, craftTime = 2.5f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_brake_caliper", name = "Тормозной суппорт", category = "Полуфабрикаты",
+                resultId = "semi_brake_caliper", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate", "semi_rubber_hose", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 2 }, craftTime = 3f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "semi_molded_plastic", name = "Формованный пластик", category = "Полуфабрикаты",
+                resultId = "semi_molded_plastic", resultAmount = 1,
+                ingredientIds = new[] { "mat_plastic" }, ingredientCounts = new[] { 3 }, craftTime = 2f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+
+            // ============================================================ Кузов
+            new RecipeSpec { id = "part_Door_RL", name = "Дверь задняя левая", category = "Кузов",
+                resultId = "part_Door_RL", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_frame", "semi_metal_plate", "semi_glass_pane", "semi_soft_goods", "mat_bolt" }, ingredientCounts = new[] { 1, 2, 1, 2, 4 }, craftTime = 5f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Door_FL", name = "Дверь передняя левая", category = "Кузов",
+                resultId = "part_Door_FL", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_frame", "semi_metal_plate", "semi_glass_pane", "semi_soft_goods", "mat_bolt" }, ingredientCounts = new[] { 1, 2, 1, 2, 4 }, craftTime = 5f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Floor_Pan", name = "Днище кузова", category = "Кузов",
+                resultId = "part_Underbody", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_frame", "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 2, 3, 8 }, craftTime = 5f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Rear_Bumper", name = "Задний бампер", category = "Кузов",
+                resultId = "part_Bumper_Rear", resultAmount = 1,
+                ingredientIds = new[] { "semi_molded_plastic", "mat_bolt" }, ingredientCounts = new[] { 3, 4 }, craftTime = 3.5f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Side_Mirror_L", name = "Зеркало боковое левое", category = "Кузов",
+                resultId = "part_Mirror_FL", resultAmount = 1,
+                ingredientIds = new[] { "semi_molded_plastic", "semi_glass_pane", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 2 }, craftTime = 2f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Hood", name = "Капот", category = "Кузов",
+                resultId = "part_Hood", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 4, 4 }, craftTime = 4f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Fender_FL", name = "Крыло переднее левое", category = "Кузов",
+                resultId = "part_Fender_FL", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 2, 4 }, craftTime = 3f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Roof", name = "Крыша", category = "Кузов",
+                resultId = "part_Roof", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_frame", "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 1, 3, 6 }, craftTime = 5f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Trunk_Lid", name = "Крышка багажника", category = "Кузов",
+                resultId = "part_Hatch", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate", "semi_glass_pane", "mat_bolt" }, ingredientCounts = new[] { 3, 1, 4 }, craftTime = 4f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Bumper_Front", name = "Передний бампер", category = "Кузов",
+                resultId = "part_Bumper_Front", resultAmount = 1,
+                ingredientIds = new[] { "semi_molded_plastic", "mat_bolt" }, ingredientCounts = new[] { 3, 12 }, craftTime = 4f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Rocker_L", name = "Порог левый", category = "Кузов",
+                resultId = "part_Skirt_L", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 2, 4 }, craftTime = 2.5f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+
+            // ============================================================ Стекло
+            new RecipeSpec { id = "part_Glass_Rear", name = "Заднее стекло", category = "Стекло",
+                resultId = "part_Glass_Rear", resultAmount = 1,
+                ingredientIds = new[] { "semi_glass_pane", "mat_plastic" }, ingredientCounts = new[] { 2, 1 }, craftTime = 3f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Windshield", name = "Лобовое стекло", category = "Стекло",
+                resultId = "part_Glass_Windshield_Inner", resultAmount = 1,
+                ingredientIds = new[] { "semi_glass_pane", "semi_rubber_hose" }, ingredientCounts = new[] { 2, 1 }, craftTime = 3f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+
+            // ============================================================ Оптика
+            new RecipeSpec { id = "part_FogLight_FL", name = "Противотуманка левая", category = "Оптика",
+                resultId = "part_FogLights_L", resultAmount = 1,
+                ingredientIds = new[] { "semi_lens", "semi_wiring", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 2 }, craftTime = 2.5f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Headlight_FL", name = "Фара передняя левая", category = "Оптика",
+                resultId = "part_Headlight_FL", resultAmount = 1,
+                ingredientIds = new[] { "semi_lens", "semi_wiring", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 2 }, craftTime = 3f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Taillight_RL", name = "Фонарь задний левый", category = "Оптика",
+                resultId = "part_Taillight_L", resultAmount = 1,
+                ingredientIds = new[] { "semi_lens", "semi_molded_plastic", "semi_wiring", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 1, 2 }, craftTime = 3f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "part_Taillight_Center_L", name = "Фонарь задний центральный левый", category = "Оптика",
+                resultId = "part_Taillight_Center_L", resultAmount = 1,
+                ingredientIds = new[] { "semi_lens", "semi_molded_plastic", "semi_wiring", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 1, 2 }, craftTime = 3f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+
+            // ============================================================ Салон
+            new RecipeSpec { id = "part_Salon", name = "Салон", category = "Салон",
+                resultId = "part_Salon", resultAmount = 1,
+                ingredientIds = new[] { "semi_cabin_shell", "mat_plastic", "mat_rubber", "semi_soft_goods", "mat_bolt" }, ingredientCounts = new[] { 4, 10, 5, 10, 10 }, craftTime = 9f, requiredStationLevel = 3,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+
+            // ============================================================ Ходовая
+            new RecipeSpec { id = "part_Rear_Gear", name = "Задняя ходовая", category = "Ходовая",
+                resultId = "part_Rear_Gear", resultAmount = 1,
+                ingredientIds = new[] { "semi_subframe", "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 5, 10 }, craftTime = 6f, requiredStationLevel = 3,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+            new RecipeSpec { id = "part_Front_Gear", name = "Передняя ходовая", category = "Ходовая",
+                resultId = "part_Front_Gear", resultAmount = 1,
+                ingredientIds = new[] { "semi_subframe", "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 4, 10 }, craftTime = 6f, requiredStationLevel = 3,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+
+            // ============================================================ Подвеска
+            new RecipeSpec { id = "part_Rear_Suspension", name = "Задняя подвеска", category = "Подвеска",
+                resultId = "part_Rear_Suspension", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_rod", "semi_swaybar", "semi_control_arm", "semi_spring", "mat_bolt" }, ingredientCounts = new[] { 5, 1, 6, 2, 15 }, craftTime = 5.5f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+            new RecipeSpec { id = "part_Front_Suspension", name = "Передняя подвеска", category = "Подвеска",
+                resultId = "part_Front_Suspension", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_rod", "semi_swaybar", "semi_control_arm", "semi_spring", "mat_bolt" }, ingredientCounts = new[] { 5, 1, 4, 2, 15 }, craftTime = 5.5f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+
+            // ============================================================ Тормоза
+            new RecipeSpec { id = "part_Brakes", name = "Тормоза", category = "Тормоза",
+                resultId = "part_Brakes", resultAmount = 1,
+                ingredientIds = new[] { "semi_brake_caliper", "semi_brake_disc", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 4 }, craftTime = 4f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+
+            // ============================================================ Колёса
+            new RecipeSpec { id = "part_Wheel", name = "Колесо", category = "Колёса",
+                resultId = "part_Wheel", resultAmount = 1,
+                ingredientIds = new[] { "semi_metal_plate", "mat_rubber", "mat_bolt" }, ingredientCounts = new[] { 2, 1, 5 }, craftTime = 3.5f,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+
+            // ============================================================ Выхлоп
+            new RecipeSpec { id = "part_Exhaust", name = "Выхлоп", category = "Выхлоп",
+                resultId = "part_Exhaust", resultAmount = 1,
+                ingredientIds = new[] { "semi_exhaust_pipe", "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 5, 2, 8 }, craftTime = 6f, requiredStationLevel = 2,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
 
             // ============================================================ Инструменты
             new RecipeSpec { id = "tool_workbench", name = "Верстак", category = "Инструменты",
                 resultId = "tool_workbench", resultAmount = 1,
-                ingredientIds = new[] { "semi_wood_plank", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 8, 6, 10 }, craftTime = 8f, noWorkbench = true },
-
-            // улучшение верстака: крафтится на станции предыдущего уровня
-            // и сразу повышает её уровень (очередь крафта 1 -> 2 -> 3)
+                ingredientIds = new[] { "mat_metal", "mat_wood" }, ingredientCounts = new[] { 4, 4 }, craftTime = 5f, noWorkbench = true,
+                description = "Изготавливается вручную из базовых материалов", },
             new RecipeSpec { id = "tool_workbench_l2", name = "Верстак 2 ур.", category = "Инструменты",
                 resultId = "tool_workbench_l2", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "semi_metal_frame", "mat_bolt" },
-                ingredientCounts = new[] { 10, 4, 16 }, craftTime = 18f,
-                requiredStationLevel = 1, upgradesStation = true },
-
+                ingredientIds = new[] { "mat_metal", "mat_wood", "semi_metal_frame", "mat_bolt" }, ingredientCounts = new[] { 8, 6, 2, 8 }, craftTime = 8f, requiredStationLevel = 1, upgradesStation = true,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
             new RecipeSpec { id = "tool_workbench_l3", name = "Верстак 3 ур.", category = "Инструменты",
                 resultId = "tool_workbench_l3", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_frame", "semi_metal_rod", "mat_bolt" },
-                ingredientCounts = new[] { 6, 8, 24 }, craftTime = 35f,
-                requiredStationLevel = 2, upgradesStation = true },
-
-            // ============================================================ Кузов
-            new RecipeSpec { id = "part_Hood", category = "Кузов",
-                resultId = "part_Hood", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "semi_glass_pane", "mat_bolt" },
-                ingredientCounts = new[] { 3, 2, 10 }, craftTime = 9f },
-
-            new RecipeSpec { id = "part_Roof", category = "Кузов",
-                resultId = "part_Roof", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 4, 6 }, craftTime = 7f },
-
-            new RecipeSpec { id = "part_Hatch", category = "Кузов",
-                resultId = "part_Hatch", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "semi_glass_pane", "mat_bolt" },
-                ingredientCounts = new[] { 3, 2, 8 }, craftTime = 8f },
-
-            new RecipeSpec { id = "part_Bumper_Front", category = "Кузов",
-                resultId = "part_Bumper_Front", resultAmount = 1,
-                ingredientIds = new[] { "semi_plastic_bumper", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 2, 4, 8 }, craftTime = 8f },
-
-            new RecipeSpec { id = "part_Bumper_Rear", category = "Кузов",
-                resultId = "part_Bumper_Rear", resultAmount = 1,
-                ingredientIds = new[] { "semi_plastic_bumper", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 2, 4, 8 }, craftTime = 8f },
-
-            new RecipeSpec { id = "part_Fender_FL", category = "Кузов",
-                resultId = "part_Fender_FL", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 3, 8 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Door_FL", category = "Кузов",
-                resultId = "part_Door_FL", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_frame", "semi_glass_pane", "mat_bolt" },
-                ingredientCounts = new[] { 4, 1, 12 }, craftTime = 10f },
-
-            new RecipeSpec { id = "part_Door_RL", category = "Кузов",
-                resultId = "part_Door_RL", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_frame", "semi_glass_pane", "mat_bolt" },
-                ingredientCounts = new[] { 4, 1, 12 }, craftTime = 10f },
-
-            new RecipeSpec { id = "part_Skirt_L", category = "Кузов",
-                resultId = "part_Skirt_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 2, 6 }, craftTime = 5f },
-
-            new RecipeSpec { id = "part_Grille_Upper", category = "Кузов",
-                resultId = "part_Grille_Upper", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Grille_Lower", category = "Кузов",
-                resultId = "part_Grille_Lower", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 1, 5 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Vent_Front_L", category = "Кузов",
-                resultId = "part_Vent_Front_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_plastic_bumper", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 1, 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Underbody", category = "Кузов",
-                resultId = "part_Underbody", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_frame", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 2, 4, 10 }, craftTime = 10f },
-
-            new RecipeSpec { id = "part_Mirror_FL", category = "Кузов",
-                resultId = "part_Mirror_FL", resultAmount = 1,
-                ingredientIds = new[] { "semi_mirror", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_Mirror_FL_Mount", category = "Кузов",
-                resultId = "part_Mirror_FL_Mount", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 2.5f },
-
-            new RecipeSpec { id = "part_Wheel_FL_Bolts", category = "Кузов",
-                resultId = "part_Wheel_FL_Bolts", resultAmount = 1,
-                ingredientIds = new[] { "mat_bolt" }, ingredientCounts = new[] { 8 }, craftTime = 1.5f },
-
-            // ============================================================ Стекло
-            new RecipeSpec { id = "part_Glass_Windshield_Inner", category = "Стекло",
-                resultId = "part_Glass_Windshield_Inner", resultAmount = 1,
-                ingredientIds = new[] { "semi_glass_pane", "mat_bolt" },
-                ingredientCounts = new[] { 2, 4 }, craftTime = 5f },
-
-            new RecipeSpec { id = "part_Glass_Hatch", category = "Стекло",
-                resultId = "part_Glass_Hatch", resultAmount = 1,
-                ingredientIds = new[] { "semi_glass_pane", "mat_bolt" },
-                ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_Glass_Hatch_Outer", category = "Стекло",
-                resultId = "part_Glass_Hatch_Outer", resultAmount = 1,
-                ingredientIds = new[] { "semi_glass_pane", "mat_bolt" },
-                ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Glass_Rear", category = "Стекло",
-                resultId = "part_Glass_Rear", resultAmount = 1,
-                ingredientIds = new[] { "semi_glass_pane", "mat_bolt" },
-                ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_Glass_Side_FL", category = "Стекло",
-                resultId = "part_Glass_Side_FL", resultAmount = 1,
-                ingredientIds = new[] { "semi_glass_pane", "mat_bolt" },
-                ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_Glass_Side_RL", category = "Стекло",
-                resultId = "part_Glass_Side_RL", resultAmount = 1,
-                ingredientIds = new[] { "semi_glass_pane", "mat_bolt" },
-                ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            // ============================================================ Оптика
-            new RecipeSpec { id = "part_Headlight_FL_Lens 1", category = "Оптика",
-                resultId = "part_Headlight_FL_Lens 1", resultAmount = 1,
-                ingredientIds = new[] { "semi_lens", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_Taillight_L", category = "Оптика",
-                resultId = "part_Taillight_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_taillight", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Taillight_L_Lens", category = "Оптика",
-                resultId = "part_Taillight_L_Lens", resultAmount = 1,
-                ingredientIds = new[] { "semi_lens", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_Taillight_Center_L", category = "Оптика",
-                resultId = "part_Taillight_Center_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_taillight", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Taillight_Center_Lens_L", category = "Оптика",
-                resultId = "part_Taillight_Center_Lens_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_lens", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_FogLights_L", category = "Оптика",
-                resultId = "part_FogLights_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_lens", "semi_plastic_bumper", "mat_bolt" },
-                ingredientCounts = new[] { 1, 1, 2 }, craftTime = 4f },
-
-            // ============================================================ Салон
-            new RecipeSpec { id = "part_SK_Cabin_Shell2", category = "Салон",
-                resultId = "part_SK_Cabin_Shell2", resultAmount = 1,
-                ingredientIds = new[] { "semi_cabin_shell", "mat_bolt" },
-                ingredientCounts = new[] { 1, 6 }, craftTime = 8f },
-
-            new RecipeSpec { id = "part_SK_DoorPanel_FL", category = "Салон",
-                resultId = "part_SK_DoorPanel_FL", resultAmount = 1,
-                ingredientIds = new[] { "semi_door_panel", "mat_bolt" },
-                ingredientCounts = new[] { 1, 4 }, craftTime = 5f },
-
-            new RecipeSpec { id = "part_SK_RearLiner_RL", category = "Салон",
-                resultId = "part_SK_RearLiner_RL", resultAmount = 1,
-                ingredientIds = new[] { "semi_door_panel", "mat_bolt" },
-                ingredientCounts = new[] { 1, 4 }, craftTime = 5f },
-
-            new RecipeSpec { id = "part_SK_RoofTrim", category = "Салон",
-                resultId = "part_SK_RoofTrim", resultAmount = 1,
-                ingredientIds = new[] { "semi_plastic_bumper", "mat_bolt" },
-                ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_SK_Cabin_mirror", category = "Салон",
-                resultId = "part_SK_Cabin_mirror", resultAmount = 1,
-                ingredientIds = new[] { "semi_mirror", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_SK_SteeringWheel_Mesh", category = "Салон",
-                resultId = "part_SK_SteeringWheel_Mesh", resultAmount = 1,
-                ingredientIds = new[] { "semi_steering_wheel", "mat_bolt" },
-                ingredientCounts = new[] { 1, 4 }, craftTime = 5f },
-
-            // ============================================================ Ходовая
-            new RecipeSpec { id = "part_Wheel_FL_Rim", category = "Ходовая",
-                resultId = "part_Wheel_FL_Rim", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 2, 6 }, craftTime = 5f },
-
-            new RecipeSpec { id = "part_Wheel_FL_Tire", category = "Ходовая",
-                resultId = "part_Wheel_FL_Tire", resultAmount = 1,
-                ingredientIds = new[] { "semi_rubber_tire" }, ingredientCounts = new[] { 1 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Front_Spring_L", category = "Ходовая",
-                resultId = "part_Front_Spring_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_spring", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Rear_Spring_L", category = "Ходовая",
-                resultId = "part_Rear_Spring_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_spring", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Front_StrutBody_L", category = "Ходовая",
-                resultId = "part_Front_StrutBody_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_shock", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Front_StrutPiston_L", category = "Ходовая",
-                resultId = "part_Front_StrutPiston_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Rear_Strut_Body_L", category = "Ходовая",
-                resultId = "part_Rear_Strut_Body_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_shock", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Rear_Strut_Piston_L", category = "Ходовая",
-                resultId = "part_Rear_Strut_Piston_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Front_Knuckle_L", category = "Ходовая",
-                resultId = "part_Front_Knuckle_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_knuckle", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 7f },
-
-            new RecipeSpec { id = "part_Rear_Knuckle_L", category = "Ходовая",
-                resultId = "part_Rear_Knuckle_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_knuckle", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 7f },
-
-            new RecipeSpec { id = "part_Front_Hub_L", category = "Ходовая",
-                resultId = "part_Front_Hub_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_hub", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 5f },
-
-            new RecipeSpec { id = "part_Front_BrakeDisc_L", category = "Ходовая",
-                resultId = "part_Front_BrakeDisc_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_brake_disc", "mat_bolt" }, ingredientCounts = new[] { 1, 6 }, craftTime = 5f },
-
-            new RecipeSpec { id = "part_Front_BrakeCaliper_L", category = "Ходовая",
-                resultId = "part_Front_BrakeCaliper_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_brake_caliper", "mat_bolt" }, ingredientCounts = new[] { 1, 6 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Front_LowerArm_L", category = "Ходовая",
-                resultId = "part_Front_LowerArm_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_control_arm", "mat_bolt" }, ingredientCounts = new[] { 1, 6 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Front_UpperArm_L", category = "Ходовая",
-                resultId = "part_Front_UpperArm_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_control_arm", "mat_bolt" }, ingredientCounts = new[] { 1, 6 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Lower_Control_Arm_L", category = "Ходовая",
-                resultId = "part_Lower_Control_Arm_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_control_arm", "mat_bolt" }, ingredientCounts = new[] { 1, 5 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Upper_Control_Arm_L", category = "Ходовая",
-                resultId = "part_Upper_Control_Arm_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_control_arm", "mat_bolt" }, ingredientCounts = new[] { 1, 5 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Trailing_Arm_L", category = "Ходовая",
-                resultId = "part_Trailing_Arm_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_control_arm", "mat_bolt" }, ingredientCounts = new[] { 1, 5 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Front_SwayBar", category = "Ходовая",
-                resultId = "part_Front_SwayBar", resultAmount = 1,
-                ingredientIds = new[] { "semi_swaybar", "mat_bolt" }, ingredientCounts = new[] { 1, 6 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Rear_SwayBar", category = "Ходовая",
-                resultId = "part_Rear_SwayBar", resultAmount = 1,
-                ingredientIds = new[] { "semi_swaybar", "mat_bolt" }, ingredientCounts = new[] { 1, 6 }, craftTime = 6f },
-
-            new RecipeSpec { id = "part_Front_SwayLink_L", category = "Ходовая",
-                resultId = "part_Front_SwayLink_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_swaylink", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_Endlink_L", category = "Ходовая",
-                resultId = "part_Endlink_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_swaylink", "mat_bolt" }, ingredientCounts = new[] { 1, 1 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_Front_TieRod_L", category = "Ходовая",
-                resultId = "part_Front_TieRod_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Front_SteeringRack", category = "Ходовая",
-                resultId = "part_Front_SteeringRack", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_frame", "semi_metal_rod", "mat_bolt" },
-                ingredientCounts = new[] { 1, 2, 8 }, craftTime = 9f },
-
-            new RecipeSpec { id = "part_Front_RackBoot_L", category = "Ходовая",
-                resultId = "part_Front_RackBoot_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_rubber_hose", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_Front_Subframe", category = "Ходовая",
-                resultId = "part_Front_Subframe", resultAmount = 1,
-                ingredientIds = new[] { "semi_subframe", "mat_bolt" }, ingredientCounts = new[] { 1, 12 }, craftTime = 10f },
-
-            new RecipeSpec { id = "part_Rear_Subframe", category = "Ходовая",
-                resultId = "part_Rear_Subframe", resultAmount = 1,
-                ingredientIds = new[] { "semi_subframe", "mat_bolt" }, ingredientCounts = new[] { 1, 10 }, craftTime = 9f },
-
-            new RecipeSpec { id = "part_Rear_Diff", category = "Ходовая",
-                resultId = "part_Rear_Diff", resultAmount = 1,
-                ingredientIds = new[] { "semi_metal_frame", "semi_metal_rod", "mat_bolt" },
-                ingredientCounts = new[] { 1, 2, 10 }, craftTime = 10f },
-
-            new RecipeSpec { id = "part_Axle_L", category = "Ходовая",
-                resultId = "part_Axle_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_axle", "mat_bolt" }, ingredientCounts = new[] { 1, 8 }, craftTime = 8f },
-
-            // ============================================================ Выхлоп и топливо
-            new RecipeSpec { id = "part_Exhaust_Main_F", category = "Выхлоп и топливо",
-                resultId = "part_Exhaust_Main_F", resultAmount = 1,
-                ingredientIds = new[] { "semi_exhaust_pipe", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 5f },
-
-            new RecipeSpec { id = "part_Exhaust_Split_L", category = "Выхлоп и топливо",
-                resultId = "part_Exhaust_Split_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_exhaust_pipe", "mat_bolt" }, ingredientCounts = new[] { 1, 4 }, craftTime = 5f },
-
-            new RecipeSpec { id = "part_Exhaust_Tip_L1", category = "Выхлоп и топливо",
-                resultId = "part_Exhaust_Tip_L1", resultAmount = 1,
-                ingredientIds = new[] { "semi_exhaust_pipe", "semi_metal_plate" },
-                ingredientCounts = new[] { 1, 1 }, craftTime = 4f },
-
-            new RecipeSpec { id = "part_Exhaust_Resonator", category = "Выхлоп и топливо",
-                resultId = "part_Exhaust_Resonator", resultAmount = 1,
-                ingredientIds = new[] { "semi_muffler", "mat_bolt" }, ingredientCounts = new[] { 1, 6 }, craftTime = 7f },
-
-            new RecipeSpec { id = "part_Exhaust_Clamp_L_1", category = "Выхлоп и топливо",
-                resultId = "part_Exhaust_Clamp_L_1", resultAmount = 1,
-                ingredientIds = new[] { "semi_exhaust_clamp" }, ingredientCounts = new[] { 1 }, craftTime = 2.5f },
-
-            new RecipeSpec { id = "part_Exhaust_Hanger_L_1", category = "Выхлоп и топливо",
-                resultId = "part_Exhaust_Hanger_L_1", resultAmount = 1,
-                ingredientIds = new[] { "semi_exhaust_clamp", "mat_bolt" }, ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "part_Fuel_Tank_L", category = "Выхлоп и топливо",
-                resultId = "part_Fuel_Tank_L", resultAmount = 1,
-                ingredientIds = new[] { "semi_plastic_bumper", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 2, 3, 8 }, craftTime = 8f },
-
-            new RecipeSpec { id = "part_Fuel_Tank_Strap_R_2", category = "Выхлоп и топливо",
-                resultId = "part_Fuel_Tank_Strap_R_2", resultAmount = 1,
-                ingredientIds = new[] { "semi_rubber_hose", "mat_bolt" }, ingredientCounts = new[] { 1, 3 }, craftTime = 3f },
+                ingredientIds = new[] { "semi_metal_plate", "semi_metal_frame", "semi_wiring", "mat_bolt" }, ingredientCounts = new[] { 6, 4, 4, 16 }, craftTime = 12f, requiredStationLevel = 2, upgradesStation = true,
+                description = "Изготавливается на верстаке 2 ур. из перечисленных материалов", },
 
             // ============================================================ Экипировка
-            new RecipeSpec { id = "armor_helmet", name = "Защитный шлем", category = "Экипировка",
-                resultId = "armor_helmet", resultAmount = 1,
-                ingredientIds = new[] { "semi_soft_goods", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 1, 1, 4 }, craftTime = 6f },
-
-            new RecipeSpec { id = "armor_vest", name = "Защитный нагрудник", category = "Экипировка",
+            new RecipeSpec { id = "armor_boots", name = "Ботинки", category = "Экипировка",
+                resultId = "armor_boots", resultAmount = 1,
+                ingredientIds = new[] { "semi_soft_goods", "mat_rubber" }, ingredientCounts = new[] { 1, 2 }, craftTime = 2.5f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "armor_vest", name = "Бронежилет", category = "Экипировка",
                 resultId = "armor_vest", resultAmount = 1,
-                ingredientIds = new[] { "semi_soft_goods", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 2, 2, 8 }, craftTime = 8f },
-
-            new RecipeSpec { id = "armor_pants", name = "Защитные поножи", category = "Экипировка",
+                ingredientIds = new[] { "semi_metal_plate", "semi_soft_goods" }, ingredientCounts = new[] { 2, 2 }, craftTime = 4f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
+            new RecipeSpec { id = "armor_pants", name = "Защитные штаны", category = "Экипировка",
                 resultId = "armor_pants", resultAmount = 1,
-                ingredientIds = new[] { "semi_soft_goods", "mat_bolt" },
-                ingredientCounts = new[] { 2, 6 }, craftTime = 6f },
-
+                ingredientIds = new[] { "semi_soft_goods", "mat_rubber" }, ingredientCounts = new[] { 2, 1 }, craftTime = 3f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
             new RecipeSpec { id = "armor_gloves", name = "Рабочие перчатки", category = "Экипировка",
                 resultId = "armor_gloves", resultAmount = 1,
-                ingredientIds = new[] { "semi_soft_goods", "mat_bolt" },
-                ingredientCounts = new[] { 1, 2 }, craftTime = 3f },
-
-            new RecipeSpec { id = "armor_boots", name = "Рабочие ботинки", category = "Экипировка",
-                resultId = "armor_boots", resultAmount = 1,
-                ingredientIds = new[] { "semi_soft_goods", "semi_metal_plate", "mat_bolt" },
-                ingredientCounts = new[] { 1, 1, 4 }, craftTime = 5f },
+                ingredientIds = new[] { "semi_soft_goods", "mat_rubber" }, ingredientCounts = new[] { 1, 1 }, craftTime = 2f,
+                description = "Изготавливается на верстаке из перечисленных материалов.", },
+            new RecipeSpec { id = "armor_helmet", name = "Шлем", category = "Экипировка",
+                resultId = "armor_helmet", resultAmount = 1,
+                ingredientIds = new[] { "semi_molded_plastic", "semi_soft_goods", "semi_glass_pane" }, ingredientCounts = new[] { 1, 1, 1 }, craftTime = 3f,
+                description = "Изготавливается на верстаке из перечисленных материалов", },
         };
 
         private static ItemDefinition LoadItem(string id)
@@ -657,14 +391,48 @@ namespace Apocrife.EditorTools
                     recipe.ingredients.Add(new CraftIngredient(ing, spec.ingredientCounts[k]));
                 }
 
-                if (string.IsNullOrEmpty(recipe.description))
+                if (!string.IsNullOrEmpty(spec.description))
+                {
+                    recipe.description = spec.description;
+                }
+                else if (string.IsNullOrEmpty(recipe.description))
+                {
                     recipe.description = "Изготавливается на верстаке из перечисленных материалов.";
+                }
 
                 EditorUtility.SetDirty(recipe);
                 count++;
             }
 
+            int removed = RemoveStaleRecipes();
+            Debug.Log("[Crafting] Рецептов обновлено: " + count + ", удалено устаревших: " + removed);
+
             return count;
+        }
+
+        /// <summary>Удаляет ассеты рецептов, которых больше нет в таблице Specs.</summary>
+        private static int RemoveStaleRecipes()
+        {
+            HashSet<string> keep = new HashSet<string>();
+            for (int i = 0; i < Specs.Length; i++)
+                keep.Add(Specs[i].id);
+
+            int removed = 0;
+            string[] guids = AssetDatabase.FindAssets("t:CraftRecipe", new[] { RecipesFolder });
+            for (int i = 0; i < guids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                CraftRecipe recipe = AssetDatabase.LoadAssetAtPath<CraftRecipe>(path);
+                if (recipe == null) continue;
+                if (keep.Contains(recipe.id)) continue;
+
+                if (AssetDatabase.DeleteAsset(path))
+                {
+                    removed++;
+                    Debug.Log("[Crafting] Удалён устаревший рецепт: " + recipe.id);
+                }
+            }
+            return removed;
         }
 
         // ------------------------------------------------------------------ UI крафта

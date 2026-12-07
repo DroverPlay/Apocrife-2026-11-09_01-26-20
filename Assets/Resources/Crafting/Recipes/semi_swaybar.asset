@@ -21,11 +21,11 @@ MonoBehaviour:
   result: {fileID: 11400000, guid: 2630ebfc0fecd474f8c30150872c4de1, type: 2}
   resultAmount: 1
   ingredients:
-  - item: {fileID: 11400000, guid: 532333cd05875594cb4015c26bbcc803, type: 2}
-    count: 1
+  - item: {fileID: 11400000, guid: 92087bd25109d0448a3ceb38051121e0, type: 2}
+    count: 2
   - item: {fileID: 11400000, guid: dfec46433815e494e9825775a35106d2, type: 2}
-    count: 4
+    count: 2
   requiresWorkbench: 1
-  requiredStationLevel: 1
+  requiredStationLevel: 2
   upgradesStation: 0
   craftTime: 4

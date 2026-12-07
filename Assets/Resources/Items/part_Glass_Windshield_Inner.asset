@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: part_Glass_Windshield_Inner
   m_EditorClassIdentifier: 
   id: part_Glass_Windshield_Inner
-  displayName: "\u041B\u043E\u0431\u043E\u0432\u043E\u0435 \u0441\u0442\u0435\u043A\u043B\u043E
-    \u0432\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u0435\u0435"
+  displayName: "\u041B\u043E\u0431\u043E\u0432\u043E\u0435 \u0441\u0442\u0435\u043A\u043B\u043E"
   description: "\u0421\u0442\u0435\u043A\u043B\u0430. \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B:
     WRX_Tinted_Glass. \u041F\u043E\u043B\u0438\u0433\u043E\u043D\u043E\u0432: 1344."
   category: 1

@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: semi_cabin_shell
   m_EditorClassIdentifier: 
   id: semi_cabin_shell
-  displayName: "\u041A\u0430\u0440\u043A\u0430\u0441 \u0441\u0430\u043B\u043E\u043D\u0430"
+  displayName: "\u041E\u0441\u043D\u043E\u0432\u0430 \u043A\u0430\u0440\u043A\u0430\u0441\u0430
+    \u0441\u0430\u043B\u043E\u043D\u0430"
   description: "\u0418\u0437\u0433\u043E\u0442\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442\u0441\u044F
     \u043D\u0430 \u0432\u0435\u0440\u0441\u0442\u0430\u043A\u0435 \u0438\u0437 \u043F\u0435\u0440\u0435\u0447\u0438\u0441\u043B\u0435\u043D\u043D\u044B\u0445
-    \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432."
+    \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432"
   category: "\u041F\u043E\u043B\u0443\u0444\u0430\u0431\u0440\u0438\u043A\u0430\u0442\u044B"
   result: {fileID: 11400000, guid: a431becc836cb474ab16e19cb388a763, type: 2}
   resultAmount: 1
   ingredients:
   - item: {fileID: 11400000, guid: 74ff52d26a68fcc429ce1f98afdcf201, type: 2}
     count: 2
-  - item: {fileID: 11400000, guid: 73306095c09b58941b3897df3ebfdead, type: 2}
+  - item: {fileID: 11400000, guid: c36025bc44a08a34ab170b1859b90f08, type: 2}
     count: 2
-  - item: {fileID: 11400000, guid: dfec46433815e494e9825775a35106d2, type: 2}
-    count: 8
+  - item: {fileID: 11400000, guid: 408469fc78933734b942b7cbb16a0884, type: 2}
+    count: 2
   requiresWorkbench: 1
-  requiredStationLevel: 1
+  requiredStationLevel: 2
   upgradesStation: 0
-  craftTime: 8
+  craftTime: 5

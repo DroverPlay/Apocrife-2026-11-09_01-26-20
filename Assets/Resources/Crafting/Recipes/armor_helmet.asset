@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: armor_helmet
   m_EditorClassIdentifier: 
   id: armor_helmet
-  displayName: "\u0417\u0430\u0449\u0438\u0442\u043D\u044B\u0439 \u0448\u043B\u0435\u043C"
+  displayName: "\u0428\u043B\u0435\u043C"
   description: "\u0418\u0437\u0433\u043E\u0442\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442\u0441\u044F
     \u043D\u0430 \u0432\u0435\u0440\u0441\u0442\u0430\u043A\u0435 \u0438\u0437 \u043F\u0435\u0440\u0435\u0447\u0438\u0441\u043B\u0435\u043D\u043D\u044B\u0445
-    \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432."
+    \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432"
   category: "\u042D\u043A\u0438\u043F\u0438\u0440\u043E\u0432\u043A\u0430"
   result: {fileID: 11400000, guid: 46c767e541f33d741baca5cd7f0eb66a, type: 2}
   resultAmount: 1
   ingredients:
+  - item: {fileID: 11400000, guid: c36025bc44a08a34ab170b1859b90f08, type: 2}
+    count: 1
   - item: {fileID: 11400000, guid: 408469fc78933734b942b7cbb16a0884, type: 2}
     count: 1
-  - item: {fileID: 11400000, guid: 92087bd25109d0448a3ceb38051121e0, type: 2}
+  - item: {fileID: 11400000, guid: 791a8b4cd830bc3419e2aaaca72a44c1, type: 2}
     count: 1
-  - item: {fileID: 11400000, guid: dfec46433815e494e9825775a35106d2, type: 2}
-    count: 4
   requiresWorkbench: 1
   requiredStationLevel: 1
   upgradesStation: 0
-  craftTime: 6
+  craftTime: 3

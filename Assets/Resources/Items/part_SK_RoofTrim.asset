@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: part_SK_RoofTrim
   m_EditorClassIdentifier: 
   id: part_SK_RoofTrim
-  displayName: "\u041F\u043E\u0442\u043E\u043B\u043E\u0447\u043D\u0430\u044F \u043E\u0431\u0448\u0438\u0432\u043A\u0430"
+  displayName: "\u041E\u0431\u0448\u0438\u0432\u043A\u0430 \u043F\u043E\u0442\u043E\u043B\u043A\u0430"
   description: "\u0421\u0430\u043B\u043E\u043D. \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B:
     WRX_RoofTrim_Black. \u041F\u043E\u043B\u0438\u0433\u043E\u043D\u043E\u0432: 40."
   category: 1
