@@ -107,6 +107,21 @@ namespace Apocrife.Crafting
             if (progressFill != null && running) progressFill.fillAmount = Mathf.Clamp01(progress);
         }
 
+        private void Awake()
+        {
+            // Список ингредиентов не должен вылезать за кнопку:
+            // текст собирается одним абзацем (перенос по словам) и TMP сам подбирает
+            // кегль под ширину строки - длинные списки остаются внутри кнопки.
+            if (ingredientsLabel == null) return;
+
+            ingredientsLabel.enableAutoSizing = true;
+            ingredientsLabel.fontSizeMin = 12f;
+            ingredientsLabel.fontSizeMax = 16f;
+            ingredientsLabel.overflowMode = TextOverflowModes.Overflow;
+            ingredientsLabel.enableWordWrapping = true;
+            ingredientsLabel.alignment = TextAlignmentOptions.TopLeft;
+        }
+
         private string BuildIngredientsText(PlayerInventory inventory)
         {
             if (Recipe == null || Recipe.ingredients.Count == 0) return "Без сырья";
@@ -120,7 +135,7 @@ namespace Apocrife.Crafting
                 int have = inventory != null ? inventory.CountOf(ing.item) : 0;
                 bool enough = have >= ing.count;
 
-                if (i > 0) sb.Append('\n');
+                if (sb.Length > 0) sb.Append("  ·  ");
                 sb.Append("<color=#");
                 sb.Append(enough ? "7DD87D" : "E06A6A");
                 sb.Append('>');

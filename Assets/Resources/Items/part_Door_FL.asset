@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: part_Door_FL
   m_EditorClassIdentifier: 
   id: part_Door_FL
-  displayName: "\u0414\u0432\u0435\u0440\u044C \u043F\u0435\u0440\u0435\u0434\u043D\u044F\u044F
-    \u043B\u0435\u0432\u0430\u044F"
+  displayName: "\u041F\u0435\u0440\u0435\u0434\u043D\u044F\u044F \u0434\u0432\u0435\u0440\u044C"
   description: "\u041A\u0443\u0437\u043E\u0432. \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B:
     WRX_CarPaint. \u041F\u043E\u043B\u0438\u0433\u043E\u043D\u043E\u0432: 1312."
   category: 1

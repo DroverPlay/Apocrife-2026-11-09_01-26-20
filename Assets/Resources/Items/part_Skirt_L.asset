@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: part_Skirt_L
   m_EditorClassIdentifier: 
   id: part_Skirt_L
-  displayName: "\u041F\u043E\u0440\u043E\u0433 \u043B\u0435\u0432\u044B\u0439"
+  displayName: "\u041F\u043E\u0440\u043E\u0433"
   description: "\u041A\u0443\u0437\u043E\u0432. \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B:
     WRX_CarPaint. \u041F\u043E\u043B\u0438\u0433\u043E\u043D\u043E\u0432: 257."
   category: 1

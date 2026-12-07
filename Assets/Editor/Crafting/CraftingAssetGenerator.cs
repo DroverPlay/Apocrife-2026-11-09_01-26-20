@@ -178,11 +178,11 @@ namespace Apocrife.EditorTools
                 description = "Изготавливается на верстаке из перечисленных материалов", },
 
             // ============================================================ Кузов
-            new RecipeSpec { id = "part_Door_RL", name = "Дверь задняя левая", category = "Кузов",
+            new RecipeSpec { id = "part_Door_RL", name = "Задняя дверь", category = "Кузов",
                 resultId = "part_Door_RL", resultAmount = 1,
                 ingredientIds = new[] { "semi_metal_frame", "semi_metal_plate", "semi_glass_pane", "semi_soft_goods", "mat_bolt" }, ingredientCounts = new[] { 1, 2, 1, 2, 4 }, craftTime = 5f, requiredStationLevel = 2,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
-            new RecipeSpec { id = "part_Door_FL", name = "Дверь передняя левая", category = "Кузов",
+            new RecipeSpec { id = "part_Door_FL", name = "Передняя дверь", category = "Кузов",
                 resultId = "part_Door_FL", resultAmount = 1,
                 ingredientIds = new[] { "semi_metal_frame", "semi_metal_plate", "semi_glass_pane", "semi_soft_goods", "mat_bolt" }, ingredientCounts = new[] { 1, 2, 1, 2, 4 }, craftTime = 5f, requiredStationLevel = 2,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
@@ -194,7 +194,7 @@ namespace Apocrife.EditorTools
                 resultId = "part_Bumper_Rear", resultAmount = 1,
                 ingredientIds = new[] { "semi_molded_plastic", "mat_bolt" }, ingredientCounts = new[] { 3, 4 }, craftTime = 3.5f, requiredStationLevel = 2,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
-            new RecipeSpec { id = "part_Side_Mirror_L", name = "Зеркало боковое левое", category = "Кузов",
+            new RecipeSpec { id = "part_Side_Mirror_L", name = "Боковое зеркало", category = "Кузов",
                 resultId = "part_Mirror_FL", resultAmount = 1,
                 ingredientIds = new[] { "semi_molded_plastic", "semi_glass_pane", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 2 }, craftTime = 2f,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
@@ -202,7 +202,7 @@ namespace Apocrife.EditorTools
                 resultId = "part_Hood", resultAmount = 1,
                 ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 4, 4 }, craftTime = 4f, requiredStationLevel = 2,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
-            new RecipeSpec { id = "part_Fender_FL", name = "Крыло переднее левое", category = "Кузов",
+            new RecipeSpec { id = "part_Fender_FL", name = "Переднее крыло", category = "Кузов",
                 resultId = "part_Fender_FL", resultAmount = 1,
                 ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 2, 4 }, craftTime = 3f,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
@@ -218,7 +218,7 @@ namespace Apocrife.EditorTools
                 resultId = "part_Bumper_Front", resultAmount = 1,
                 ingredientIds = new[] { "semi_molded_plastic", "mat_bolt" }, ingredientCounts = new[] { 3, 12 }, craftTime = 4f, requiredStationLevel = 2,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
-            new RecipeSpec { id = "part_Rocker_L", name = "Порог левый", category = "Кузов",
+            new RecipeSpec { id = "part_Rocker_L", name = "Порог", category = "Кузов",
                 resultId = "part_Skirt_L", resultAmount = 1,
                 ingredientIds = new[] { "semi_metal_plate", "mat_bolt" }, ingredientCounts = new[] { 2, 4 }, craftTime = 2.5f,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
@@ -234,19 +234,19 @@ namespace Apocrife.EditorTools
                 description = "Изготавливается на верстаке из перечисленных материалов", },
 
             // ============================================================ Оптика
-            new RecipeSpec { id = "part_FogLight_FL", name = "Противотуманка левая", category = "Оптика",
+            new RecipeSpec { id = "part_FogLight_FL", name = "Противотуманка", category = "Оптика",
                 resultId = "part_FogLights_L", resultAmount = 1,
                 ingredientIds = new[] { "semi_lens", "semi_wiring", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 2 }, craftTime = 2.5f, requiredStationLevel = 2,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
-            new RecipeSpec { id = "part_Headlight_FL", name = "Фара передняя левая", category = "Оптика",
+            new RecipeSpec { id = "part_Headlight_FL", name = "Передняя фара", category = "Оптика",
                 resultId = "part_Headlight_FL", resultAmount = 1,
                 ingredientIds = new[] { "semi_lens", "semi_wiring", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 2 }, craftTime = 3f, requiredStationLevel = 2,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
-            new RecipeSpec { id = "part_Taillight_RL", name = "Фонарь задний левый", category = "Оптика",
+            new RecipeSpec { id = "part_Taillight_RL", name = "Задний фонарь", category = "Оптика",
                 resultId = "part_Taillight_L", resultAmount = 1,
                 ingredientIds = new[] { "semi_lens", "semi_molded_plastic", "semi_wiring", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 1, 2 }, craftTime = 3f, requiredStationLevel = 2,
                 description = "Изготавливается на верстаке из перечисленных материалов", },
-            new RecipeSpec { id = "part_Taillight_Center_L", name = "Фонарь задний центральный левый", category = "Оптика",
+            new RecipeSpec { id = "part_Taillight_Center_L", name = "Задний центральный фонарь", category = "Оптика",
                 resultId = "part_Taillight_Center_L", resultAmount = 1,
                 ingredientIds = new[] { "semi_lens", "semi_molded_plastic", "semi_wiring", "mat_bolt" }, ingredientCounts = new[] { 1, 1, 1, 2 }, craftTime = 3f, requiredStationLevel = 2,
                 description = "Изготавливается на верстаке из перечисленных материалов.", },
@@ -258,11 +258,11 @@ namespace Apocrife.EditorTools
                 description = "Изготавливается на верстаке из перечисленных материалов.", },
 
             // ============================================================ Ходовая
-            new RecipeSpec { id = "part_Rear_Gear", name = "Задняя ходовая", category = "Ходовая",
+            new RecipeSpec { id = "part_Rear_Gear", name = "Задний подрамник", category = "Ходовая",
                 resultId = "part_Rear_Gear", resultAmount = 1,
                 ingredientIds = new[] { "semi_subframe", "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 5, 10 }, craftTime = 6f, requiredStationLevel = 3,
                 description = "Изготавливается на верстаке из перечисленных материалов.", },
-            new RecipeSpec { id = "part_Front_Gear", name = "Передняя ходовая", category = "Ходовая",
+            new RecipeSpec { id = "part_Front_Gear", name = "Передний подрамник", category = "Ходовая",
                 resultId = "part_Front_Gear", resultAmount = 1,
                 ingredientIds = new[] { "semi_subframe", "semi_metal_rod", "mat_bolt" }, ingredientCounts = new[] { 1, 4, 10 }, craftTime = 6f, requiredStationLevel = 3,
                 description = "Изготавливается на верстаке из перечисленных материалов.", },
@@ -772,22 +772,23 @@ namespace Apocrife.EditorTools
             nameRect.anchoredPosition = new Vector2(118f, -12f);
             nameRect.sizeDelta = new Vector2(520f, 32f);
 
-            GameObject catGo = NewText("Category", row.transform, "", 16, TextAlignmentOptions.Left);
-            RectTransform catRect = catGo.GetComponent<RectTransform>();
-            catRect.anchorMin = new Vector2(0f, 1f);
-            catRect.anchorMax = new Vector2(0f, 1f);
-            catRect.pivot = new Vector2(0f, 1f);
-            catRect.anchoredPosition = new Vector2(118f, -44f);
-            catRect.sizeDelta = new Vector2(520f, 22f);
-            catGo.GetComponent<TextMeshProUGUI>().color = new Color(0.6f, 0.65f, 0.7f, 1f);
-
-            GameObject ingGo = NewText("Ingredients", row.transform, "", 18, TextAlignmentOptions.TopLeft);
+            // Ингредиенты: один абзац с авто-подбором кегля, чтобы список
+            // не вылезал за нижний край строки (кнопки).
+            GameObject ingGo = NewText("Ingredients", row.transform, "", 16, TextAlignmentOptions.TopLeft);
             RectTransform ingRect = ingGo.GetComponent<RectTransform>();
             ingRect.anchorMin = new Vector2(0f, 1f);
             ingRect.anchorMax = new Vector2(0f, 1f);
             ingRect.pivot = new Vector2(0f, 1f);
-            ingRect.anchoredPosition = new Vector2(118f, -66f);
-            ingRect.sizeDelta = new Vector2(700f, 48f);
+            ingRect.anchoredPosition = new Vector2(118f, -48f);
+            ingRect.sizeDelta = new Vector2(700f, 64f);
+
+            TextMeshProUGUI ingText = ingGo.GetComponent<TextMeshProUGUI>();
+            ingText.enableAutoSizing = true;
+            ingText.fontSizeMin = 12f;
+            ingText.fontSizeMax = 16f;
+            ingText.overflowMode = TextOverflowModes.Overflow;
+            ingText.enableWordWrapping = true;
+            ingText.alignment = TextAlignmentOptions.TopLeft;
 
             // кнопка крафта
             GameObject btnGo = NewRect("CraftButton", row.transform);

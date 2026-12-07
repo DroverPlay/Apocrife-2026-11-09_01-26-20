@@ -25,22 +25,47 @@ namespace Apocrife.Crafting
         /// <summary>Псевдовкладка "Все" - показывает рецепты всех категорий.</summary>
         public const string AllCategory = "Все";
 
-        /// <summary>Порядок вкладок. Категории, которых тут нет, идут после - по алфавиту.</summary>
+        /// <summary>
+        /// Вкладки верстака. Категории рецептов объединены по смыслу в 6 групп,
+        /// чтобы в списке не было 12 мелких вкладок.
+        /// </summary>
         private static readonly string[] CategoryOrder =
         {
-            "Полуфабрикаты",
+            "Заготовки",
             "Кузов",
-            "Стекло",
-            "Оптика",
-            "Салон",
             "Ходовая",
-            "Подвеска",
-            "Тормоза",
-            "Колёса",
             "Выхлоп",
             "Инструменты",
             "Экипировка",
         };
+
+        /// <summary>Категория рецепта -> вкладка, в которой он показывается.</summary>
+        private static readonly Dictionary<string, string> CategoryGroups = new Dictionary<string, string>
+        {
+            { "Полуфабрикаты", "Заготовки" },
+            { "Кузов", "Кузов" },
+            { "Салон", "Кузов" },
+            { "Стекло", "Кузов" },
+            { "Оптика", "Кузов" },
+            { "Ходовая", "Ходовая" },
+            { "Подвеска", "Ходовая" },
+            { "Тормоза", "Ходовая" },
+            { "Колёса", "Ходовая" },
+            { "Выхлоп", "Выхлоп" },
+            { "Инструменты", "Инструменты" },
+            { "Экипировка", "Экипировка" },
+        };
+
+        /// <summary>Вкладка для категории рецепта. Неизвестные категории - в «Прочее».</summary>
+        private static string GroupOf(string category)
+        {
+            if (string.IsNullOrEmpty(category)) return "Прочее";
+
+            string group;
+            if (CategoryGroups.TryGetValue(category, out group)) return group;
+
+            return category;
+        }
 
         [Header("Иерархия")]
         public GameObject window;
@@ -224,7 +249,7 @@ namespace Apocrife.Crafting
 
         private void BuildTabs(List<CraftRecipe> recipes)
         {
-            // уникальные категории в заданном порядке
+            // уникальные группы категорий в заданном порядке
             List<string> categories = new List<string>();
             categories.Add(AllCategory);
 
@@ -233,7 +258,7 @@ namespace Apocrife.Crafting
                 bool used = false;
                 for (int k = 0; k < recipes.Count; k++)
                 {
-                    if (recipes[k].category == CategoryOrder[i]) { used = true; break; }
+                    if (GroupOf(recipes[k].category) == CategoryOrder[i]) { used = true; break; }
                 }
                 if (used) categories.Add(CategoryOrder[i]);
             }
@@ -241,7 +266,7 @@ namespace Apocrife.Crafting
             List<string> extra = new List<string>();
             for (int i = 0; i < recipes.Count; i++)
             {
-                string cat = recipes[i].category;
+                string cat = GroupOf(recipes[i].category);
                 if (string.IsNullOrEmpty(cat)) continue;
                 if (categories.Contains(cat) || extra.Contains(cat)) continue;
                 extra.Add(cat);
@@ -312,7 +337,7 @@ namespace Apocrife.Crafting
             int count = 0;
             for (int i = 0; i < recipes.Count; i++)
             {
-                if (recipes[i].category == category) count++;
+                if (GroupOf(recipes[i].category) == category) count++;
             }
 
             return count > 0 ? category + " (" + count + ")" : category;
@@ -443,7 +468,7 @@ namespace Apocrife.Crafting
             {
                 CraftRecipe recipe = sorted[i];
 
-                if (!searching && _activeCategory != AllCategory && recipe.category != _activeCategory)
+                if (!searching && _activeCategory != AllCategory && GroupOf(recipe.category) != _activeCategory)
                     continue;
 
                 if (searching && !MatchesSearch(recipe))
