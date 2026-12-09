@@ -122,7 +122,7 @@ namespace Apocrife.Interaction
             Vector3 screenCenter = new Vector3(cam.pixelWidth * 0.5f, cam.pixelHeight * 0.5f, 0f);
             Ray ray = cam.ScreenPointToRay(screenCenter);
 
-            RaycastHit[] hits = Physics.RaycastAll(ray, rayDistance, ~0, QueryTriggerInteraction.Collide);
+            RaycastHit[] hits = Physics.RaycastAll(ray, rayDistance, GetInteractionMask(), QueryTriggerInteraction.Collide);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
             Transform player = GetPlayerTransform();
@@ -144,6 +144,24 @@ namespace Apocrife.Interaction
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Маска слоёв для луча взаимодействия.
+        ///
+        /// Слой CarGhost (призраки деталей и коллайдеры сокетов системы сборки
+        /// автомобиля) из неё исключён. Призраки - это визуальная подсказка
+        /// сборки, а коллайдеры сокетов обслуживает CarAssemblyInteractor;
+        /// в общую маску взаимодействия они попадать не должны.
+        /// </summary>
+        private static int GetInteractionMask()
+        {
+            int mask = ~0;
+
+            int ghostLayer = LayerMask.NameToLayer("CarGhost");
+            if (ghostLayer >= 0) mask &= ~(1 << ghostLayer);
+
+            return mask;
         }
 
         /// <summary>Цель в конусе перед камерой - запасной вариант, если луч ничего не нашёл.</summary>

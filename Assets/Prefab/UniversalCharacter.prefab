@@ -7358,6 +7358,7 @@ GameObject:
   - component: {fileID: 258783433075582528}
   - component: {fileID: 6092134784413945822}
   - component: {fileID: 8709912180819223362}
+  - component: {fileID: 9117529702139270082}
   m_Layer: 0
   m_Name: Camera
   m_TagString: MainCamera
@@ -7512,6 +7513,40 @@ MonoBehaviour:
   followSmoothness: 8
   rotationSmoothness: 12
   toggleDrivingKey: 289
+  cockpitAnchor: {fileID: 0}
+  cockpitOffset: {x: 0, y: 0.55, z: 0.15}
+  viewKey: 118
+  cockpitMouseSensitivity: 2.4
+  cockpitMaxYaw: 150
+  cockpitMaxPitch: 75
+  cockpitNearClip: 0.05
+--- !u!114 &9117529702139270082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8488569450615374081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e25e2d2bc5900347a75e9cab266a1d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  manager: {fileID: 0}
+  inventoryProvider: {fileID: 0}
+  targetCamera: {fileID: 2555246391600919528}
+  interactionDistance: 9
+  interactionLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  socketSearchLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  excludeGhostLayerFromInteraction: 1
+  triggerInteraction: 2
+  installKey: 101
+  keepGhostsDimmed: 0
+  hideUIWhenLookingAway: 1
 --- !u!1 &8593451974600188447
 GameObject:
   m_ObjectHideFlags: 0
