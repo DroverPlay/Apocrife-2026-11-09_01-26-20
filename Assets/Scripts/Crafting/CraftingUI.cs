@@ -419,7 +419,25 @@ namespace Apocrife.Crafting
                 CraftJob job = null;
                 if (jobs != null && i < jobs.Count) job = jobs[i];
 
-                slot.Refresh(job, i == 0 && job != null);
+                // считаем, сколько копий такого же рецепта стоит в очереди
+                // и какая по счёту это копия - чтобы слоты читались однозначно
+                int copyTotal = 1;
+                int copyNumber = 1;
+                if (job != null && job.recipe != null && jobs != null)
+                {
+                    copyTotal = 0;
+                    for (int k = 0; k < jobs.Count; k++)
+                    {
+                        CraftJob other = jobs[k];
+                        if (other == null || other.recipe == null) continue;
+                        if (!CraftingManager.IsSameRecipe(other.recipe, job.recipe)) continue;
+
+                        copyTotal++;
+                        if (k == i) copyNumber = copyTotal;
+                    }
+                }
+
+                slot.Refresh(job, i == 0 && job != null, copyNumber, copyTotal);
             }
         }
 

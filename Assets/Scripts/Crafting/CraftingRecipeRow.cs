@@ -71,37 +71,63 @@ namespace Apocrife.Crafting
         /// <summary>Обновить содержимое строки: сырьё, доступность кнопки, прогресс.</summary>
         public void Refresh(bool canCraft, string reason, PlayerInventory inventory)
         {
-            if (ingredientsLabel != null)
-                ingredientsLabel.text = BuildIngredientsText(inventory);
-
             // состояние в очереди
             bool running = false;
-            bool queued = false;
             float progress = 0f;
-            int position = -1;
+            int copies = 0;
 
             CraftingManager manager = CraftingManager.Instance;
             if (manager != null)
-                manager.GetRecipeState(Recipe, out running, out queued, out progress, out position);
+                manager.GetRecipeState(Recipe, out running, out _, out progress, out _, out copies);
 
             if (craftButton != null)
             {
-                craftButton.interactable = canCraft && !queued;
+                // кнопка не блокируется из-за "уже в очереди": тот же предмет
+                // можно поставить в соседний слот (в пределах ёмкости очереди)
+                craftButton.interactable = canCraft;
 
                 ColorBlock colors = craftButton.colors;
-                colors.normalColor = canCraft && !queued ? new Color(0.25f, 0.55f, 0.3f, 1f) : new Color(0.22f, 0.22f, 0.24f, 1f);
-                colors.highlightedColor = canCraft && !queued ? new Color(0.32f, 0.68f, 0.38f, 1f) : new Color(0.26f, 0.26f, 0.28f, 1f);
+                colors.normalColor = canCraft ? new Color(0.25f, 0.55f, 0.3f, 1f) : new Color(0.22f, 0.22f, 0.24f, 1f);
+                colors.highlightedColor = canCraft ? new Color(0.32f, 0.68f, 0.38f, 1f) : new Color(0.26f, 0.26f, 0.28f, 1f);
                 colors.disabledColor = new Color(0.18f, 0.18f, 0.2f, 1f);
                 craftButton.colors = colors;
             }
 
             if (buttonLabel != null)
             {
-                if (running) buttonLabel.text = "Крафт...";
-                else if (queued) buttonLabel.text = "В очереди (" + (position + 1) + ")";
-                else if (!canCraft && !string.IsNullOrEmpty(reason)) buttonLabel.text = reason;
-                else buttonLabel.text = "Скрафтить";
+                if (copies > 0)
+                {
+                    // копий несколько - показываем их число:
+                    // "Ещё раз (2)" - кнопка активна, можно поставить ещё копию;
+                    // "В очереди (2)" - поставить больше нельзя (сырьё/место/очередь)
+                    buttonLabel.text = canCraft
+                        ? "Ещё раз (" + copies + ")"
+                        : "В очереди (" + copies + ")";
+                }
+                else if (!canCraft && !string.IsNullOrEmpty(reason))
+                {
+                    buttonLabel.text = reason;
+                }
+                else
+                {
+                    buttonLabel.text = "Скрафтить";
+                }
             }
+
+            // причина блокировки (не хватает сырья / очередь заполнена) показываем
+            // отдельной строкой, если подпись кнопки уже занята числом копий
+            string blockReason = (!canCraft && !string.IsNullOrEmpty(reason) && copies > 0) ? reason : null;
+
+            // сколько копий этого рецепта стоит в очереди - показываем честно
+            string queueInfo = null;
+            if (copies > 0)
+            {
+                queueInfo = string.Format("<color=#9BB2D8>В очереди: {0} шт.{1}</color>", copies,
+                    running ? " · крафтится" : "");
+            }
+
+            if (ingredientsLabel != null)
+                ingredientsLabel.text = BuildIngredientsText(inventory, blockReason, queueInfo);
 
             if (progressRoot != null) progressRoot.SetActive(running);
             if (progressFill != null && running) progressFill.fillAmount = Mathf.Clamp01(progress);
@@ -122,11 +148,30 @@ namespace Apocrife.Crafting
             ingredientsLabel.alignment = TextAlignmentOptions.TopLeft;
         }
 
-        private string BuildIngredientsText(PlayerInventory inventory)
+        private string BuildIngredientsText(PlayerInventory inventory, string blockReason, string queueInfo)
         {
-            if (Recipe == null || Recipe.ingredients.Count == 0) return "Без сырья";
-
             StringBuilder sb = new StringBuilder();
+
+            if (!string.IsNullOrEmpty(queueInfo))
+            {
+                sb.Append(queueInfo);
+                sb.Append('\n');
+            }
+
+            if (!string.IsNullOrEmpty(blockReason))
+            {
+                sb.Append("<color=#E06A6A>");
+                sb.Append(blockReason);
+                sb.Append("</color>");
+                sb.Append('\n');
+            }
+
+            if (Recipe == null || Recipe.ingredients.Count == 0)
+            {
+                sb.Append("Без сырья");
+                return sb.ToString();
+            }
+
             for (int i = 0; i < Recipe.ingredients.Count; i++)
             {
                 CraftIngredient ing = Recipe.ingredients[i];
@@ -135,7 +180,7 @@ namespace Apocrife.Crafting
                 int have = inventory != null ? inventory.CountOf(ing.item) : 0;
                 bool enough = have >= ing.count;
 
-                if (sb.Length > 0) sb.Append("  ·  ");
+                if (sb.Length > 0 && sb[sb.Length - 1] != '\n') sb.Append("  ·  ");
                 sb.Append("<color=#");
                 sb.Append(enough ? "7DD87D" : "E06A6A");
                 sb.Append('>');

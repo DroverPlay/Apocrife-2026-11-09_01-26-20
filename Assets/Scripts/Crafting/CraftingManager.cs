@@ -34,6 +34,12 @@ namespace Apocrife.Crafting
         /// <summary>Очередь заданий крафта. Первое в списке - текущее.</summary>
         private readonly List<CraftJob> _jobs = new List<CraftJob>();
 
+        /// <summary>
+        /// Результаты (и возвращённое сырьё), которые не влезли в инвентарь.
+        /// Докладываются при первой возможности - ничего не теряется.
+        /// </summary>
+        private readonly List<ItemRequirement> _pendingResults = new List<ItemRequirement>();
+
         /// <summary>Все задания очереди (для UI).</summary>
         public IList<CraftJob> Jobs => _jobs;
 
@@ -231,6 +237,15 @@ namespace Apocrife.Crafting
                 }
             }
 
+            // улучшение верстака нельзя поставить в очередь дважды:
+            // второе такое же задание подняло бы уровень ещё раз и сломало бы
+            // логику уровней ("Верстак 2 ур." делается только на станции 1 ур.)
+            if (recipe.upgradesStation && HasPendingStationUpgrade(station))
+            {
+                reason = "Улучшение верстака уже в очереди";
+                return false;
+            }
+
             // очередь заполнена
             int max = station != null ? station.MaxQueueSize : 1;
             if (!ignoreQueue && _jobs.Count >= max)
@@ -239,51 +254,194 @@ namespace Apocrife.Crafting
                 return false;
             }
 
-            for (int i = 0; i < recipe.ingredients.Count; i++)
+            // сырьё: одинаковые предметы суммируем, иначе можно заказать больше, чем есть
+            List<ItemRequirement> required = AggregateIngredients(recipe);
+            for (int i = 0; i < required.Count; i++)
             {
-                CraftIngredient ing = recipe.ingredients[i];
-                if (ing == null || ing.item == null) continue;
+                ItemRequirement req = required[i];
+                if (req.definition == null) continue;
 
-                int have = inv.CountOf(ing.item);
-                if (have < ing.count)
+                int have = inv.CountOf(req.definition);
+                if (have < req.count)
                 {
-                    reason = string.Format("Не хватает: {0} ({1}/{2})", ing.item.DisplayName, have, ing.count);
+                    reason = string.Format("Не хватает: {0} ({1}/{2})", req.definition.DisplayName, have, req.count);
                     return false;
                 }
             }
 
-            // результат должен куда-то поместиться
-            if (!recipe.upgradesStation)
+            // результат должен куда-то поместиться:
+            // учитываем результаты, уже стоящие в очереди (при двух одинаковых
+            // крафтах место нужно под оба результата)
+            if (!recipe.upgradesStation && !CanFitResults(inv, recipe))
             {
-                int free = CountFreeSpace(inv, recipe.result);
-                if (free < recipe.resultAmount)
-                {
-                    reason = "Нет свободных слотов";
-                    return false;
-                }
+                reason = "Нет свободных слотов";
+                return false;
             }
 
             return true;
         }
 
-        private static int CountFreeSpace(PlayerInventory inv, ItemDefinition def)
+        /// <summary>Есть ли в очереди задание на улучшение этой станции.</summary>
+        private bool HasPendingStationUpgrade(CraftingStation station)
         {
-            if (def == null) return 0;
-
-            int space = 0;
-            for (int i = 0; i < inv.Slots.Length; i++)
+            for (int i = 0; i < _jobs.Count; i++)
             {
-                ItemStack s = inv.Slots[i];
-                if (s == null || s.IsEmpty)
+                CraftJob job = _jobs[i];
+                if (job == null || job.recipe == null || !job.recipe.upgradesStation) continue;
+                if (job.station == station) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Требования рецепта, объединённые по предмету (чтобы не взять лишнего).</summary>
+        private static List<ItemRequirement> AggregateIngredients(CraftRecipe recipe)
+        {
+            List<ItemRequirement> list = new List<ItemRequirement>();
+            if (recipe == null) return list;
+
+            for (int i = 0; i < recipe.ingredients.Count; i++)
+            {
+                CraftIngredient ing = recipe.ingredients[i];
+                if (ing == null || ing.item == null || ing.count <= 0) continue;
+
+                bool merged = false;
+                for (int k = 0; k < list.Count; k++)
                 {
-                    space += Mathf.Max(1, def.maxStack);
-                    continue;
+                    if (list[k].definition == null || list[k].definition.id != ing.item.id) continue;
+                    list[k] = new ItemRequirement(list[k].definition, list[k].count + ing.count);
+                    merged = true;
+                    break;
                 }
 
-                if (s.definition != null && s.definition.id == def.id)
-                    space += s.Space;
+                if (!merged) list.Add(new ItemRequirement(ing.item, ing.count));
             }
-            return space;
+
+            return list;
+        }
+
+        /// <summary>
+        /// Влезет ли результат нового крафта, если учесть результаты,
+        /// уже стоящие в очереди (каждый крафт резервирует место под свой результат).
+        /// </summary>
+        private bool CanFitResults(PlayerInventory inv, CraftRecipe recipe)
+        {
+            List<ItemRequirement> pending = new List<ItemRequirement>();
+            List<ItemRequirement> consumed = new List<ItemRequirement>();
+
+            for (int i = 0; i < _jobs.Count; i++)
+            {
+                CraftJob job = _jobs[i];
+                if (job == null || job.recipe == null || job.recipe.result == null) continue;
+                if (job.recipe.upgradesStation) continue; // улучшение верстака предмет не выдаёт
+                pending.Add(new ItemRequirement(job.recipe.result, job.recipe.resultAmount));
+            }
+
+            if (recipe != null && recipe.result != null)
+                pending.Add(new ItemRequirement(recipe.result, recipe.resultAmount));
+
+            // результаты, которые уже не влезли и ждут места - тоже занимают место
+            for (int i = 0; i < _pendingResults.Count; i++)
+                pending.Add(_pendingResults[i]);
+
+            // сырьё нового крафта списается сразу и освободит слоты -
+            // учитываем это, чтобы не запрещать крафт из-за тесноты
+            if (recipe != null) consumed.AddRange(AggregateIngredients(recipe));
+
+            return SimulateFits(inv, consumed, pending);
+        }
+
+        /// <summary>
+        /// Виртуальная проверка места: сначала снимаем сырьё нового крафта,
+        /// потом добавляем все отложенные результаты и смотрим, всё ли помещается.
+        /// </summary>
+        private static bool SimulateFits(PlayerInventory inv, List<ItemRequirement> consumed, List<ItemRequirement> additions)
+        {
+            if (inv == null) return false;
+            if ((consumed == null || consumed.Count == 0) && (additions == null || additions.Count == 0))
+                return true;
+
+            int n = inv.Slots.Length;
+            string[] ids = new string[n];
+            int[] counts = new int[n];
+            int[] maxes = new int[n];
+
+            for (int i = 0; i < n; i++)
+            {
+                ItemStack s = inv.Slots[i];
+                if (s == null || s.IsEmpty || s.definition == null) continue;
+                ids[i] = s.definition.id;
+                counts[i] = s.count;
+                maxes[i] = Mathf.Max(1, s.definition.maxStack);
+            }
+
+            // 1) снимаем сырьё нового крафта - эти слоты освободятся
+            if (consumed != null)
+            {
+                for (int c = 0; c < consumed.Count; c++)
+                {
+                    ItemRequirement req = consumed[c];
+                    if (req.definition == null || req.count <= 0) continue;
+
+                    int left = req.count;
+                    for (int i = 0; i < n && left > 0; i++)
+                    {
+                        if (ids[i] == null || ids[i] != req.definition.id) continue;
+
+                        int take = Mathf.Min(counts[i], left);
+                        counts[i] -= take;
+                        left -= take;
+
+                        if (counts[i] <= 0)
+                        {
+                            ids[i] = null;
+                            counts[i] = 0;
+                            maxes[i] = 0;
+                        }
+                    }
+                }
+            }
+
+            // 2) добавляем результаты (текущий + отложенные) и смотрим, влезают ли
+            if (additions == null) return true;
+
+            for (int a = 0; a < additions.Count; a++)
+            {
+                ItemRequirement req = additions[a];
+                if (req.definition == null || req.count <= 0) continue;
+
+                int maxStack = Mathf.Max(1, req.definition.maxStack);
+                int remaining = req.count;
+
+                // доливаем в существующие стаки того же предмета
+                for (int i = 0; i < n && remaining > 0; i++)
+                {
+                    if (ids[i] == null || maxes[i] <= 1) continue;
+                    if (ids[i] != req.definition.id) continue;
+
+                    int space = maxes[i] - counts[i];
+                    if (space <= 0) continue;
+
+                    int take = Mathf.Min(space, remaining);
+                    counts[i] += take;
+                    remaining -= take;
+                }
+
+                // занимаем пустые слоты
+                for (int i = 0; i < n && remaining > 0; i++)
+                {
+                    if (ids[i] != null) continue;
+
+                    int take = Mathf.Min(maxStack, remaining);
+                    ids[i] = req.definition.id;
+                    counts[i] = take;
+                    maxes[i] = maxStack;
+                    remaining -= take;
+                }
+
+                if (remaining > 0) return false;
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -308,13 +466,27 @@ namespace Apocrife.Crafting
             PlayerInventory inv = PlayerInventory.Instance;
             CraftJob job = new CraftJob(recipe, station);
 
-            for (int i = 0; i < recipe.ingredients.Count; i++)
+            // сырьё списывается сразу и по отдельному набору на каждый крафт:
+            // второй такой же крафт упирается в остаток и не ставится "в долг"
+            List<ItemRequirement> required = AggregateIngredients(recipe);
+            for (int i = 0; i < required.Count; i++)
             {
-                CraftIngredient ing = recipe.ingredients[i];
-                if (ing == null || ing.item == null) continue;
+                ItemRequirement req = required[i];
+                if (req.definition == null) continue;
 
-                inv.Remove(ing.item, ing.count);
-                job.reserved.Add(new ItemRequirement(ing.item, ing.count));
+                if (!inv.Remove(req.definition, req.count))
+                {
+                    // не смогли списать - откатываем уже списанное, задание не создаём
+                    for (int k = 0; k < job.reserved.Count; k++)
+                        inv.TryAdd(job.reserved[k].definition, job.reserved[k].count);
+                    job.reserved.Clear();
+
+                    if (logCrafts)
+                        Debug.Log("[Crafting] Не хватило сырья для " + recipe.DisplayName + " - задание не создано");
+                    return false;
+                }
+
+                job.reserved.Add(req);
             }
 
             _jobs.Add(job);
@@ -340,7 +512,13 @@ namespace Apocrife.Crafting
                 for (int i = 0; i < job.reserved.Count; i++)
                 {
                     if (job.reserved[i].definition == null) continue;
-                    inv.TryAdd(job.reserved[i].definition, job.reserved[i].count);
+
+                    int left = inv.TryAdd(job.reserved[i].definition, job.reserved[i].count);
+                    if (left > 0)
+                    {
+                        // сырьё не влезло - держим и докладываем позже, чтобы не потерять
+                        _pendingResults.Add(new ItemRequirement(job.reserved[i].definition, left));
+                    }
                 }
             }
 
@@ -364,27 +542,76 @@ namespace Apocrife.Crafting
         /// <summary>Состояние рецепта в очереди: крафтится / ждёт / не в очереди.</summary>
         public void GetRecipeState(CraftRecipe recipe, out bool running, out bool queued, out float progress, out int position)
         {
+            int queuedCount;
+            GetRecipeState(recipe, out running, out queued, out progress, out position, out queuedCount);
+        }
+
+        /// <summary>
+        /// Состояние рецепта в очереди. Один и тот же рецепт может стоять в очереди
+        /// несколькими копиями - queuedCount показывает, сколько их всего.
+        /// </summary>
+        public void GetRecipeState(CraftRecipe recipe, out bool running, out bool queued, out float progress, out int position, out int queuedCount)
+        {
             running = false;
             queued = false;
             progress = 0f;
             position = -1;
+            queuedCount = 0;
 
             if (recipe == null) return;
 
             for (int i = 0; i < _jobs.Count; i++)
             {
-                if (_jobs[i] == null || _jobs[i].recipe != recipe) continue;
+                CraftJob job = _jobs[i];
+                if (job == null || !IsSameRecipe(job.recipe, recipe)) continue;
 
-                queued = true;
-                position = i;
-                progress = _jobs[i].progress;
-                running = i == 0;
-                return;
+                queuedCount++;
+                if (position < 0) position = i;
             }
+
+            queued = queuedCount > 0;
+            if (!queued) return;
+
+            // крафтится только первое задание очереди
+            running = position == 0;
+            progress = running && _jobs.Count > 0 ? _jobs[0].progress : 0f;
+        }
+
+        /// <summary>Сколько копий этого рецепта стоит в очереди.</summary>
+        public int CountQueuedCopies(CraftRecipe recipe)
+        {
+            if (recipe == null) return 0;
+
+            int count = 0;
+            for (int i = 0; i < _jobs.Count; i++)
+            {
+                CraftJob job = _jobs[i];
+                if (job == null || !IsSameRecipe(job.recipe, recipe)) continue;
+                count++;
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// Один и тот же рецепт сравниваем по id, а не по ссылке на ассет:
+        /// иначе две загруженные копии одного рецепта считались бы разными.
+        /// </summary>
+        public static bool IsSameRecipe(CraftRecipe a, CraftRecipe b)
+        {
+            if (a == null || b == null) return false;
+            if (ReferenceEquals(a, b)) return true;
+
+            if (!string.IsNullOrEmpty(a.id) && !string.IsNullOrEmpty(b.id))
+                return string.Equals(a.id, b.id, StringComparison.Ordinal);
+
+            return false;
         }
 
         private void TickJobs()
         {
+            FlushPendingResults();
+
             if (_jobs.Count == 0) return;
 
             // игрок отошёл от верстака — очередь сбрасывается, сырьё возвращается
@@ -417,6 +644,38 @@ namespace Apocrife.Crafting
                 CompleteJob(current);
         }
 
+        /// <summary>
+        /// Докладывает в инвентарь то, что не влезло раньше
+        /// (результаты крафтов и возвращённое при отмене сырьё).
+        /// </summary>
+        private void FlushPendingResults()
+        {
+            if (_pendingResults.Count == 0) return;
+
+            PlayerInventory inv = PlayerInventory.Instance;
+            if (inv == null) return;
+
+            for (int i = _pendingResults.Count - 1; i >= 0; i--)
+            {
+                ItemRequirement req = _pendingResults[i];
+                if (req.definition == null || req.count <= 0)
+                {
+                    _pendingResults.RemoveAt(i);
+                    continue;
+                }
+
+                int left = inv.TryAdd(req.definition, req.count);
+                if (left <= 0)
+                {
+                    _pendingResults.RemoveAt(i);
+                }
+                else if (left < req.count)
+                {
+                    _pendingResults[i] = new ItemRequirement(req.definition, left);
+                }
+            }
+        }
+
         private void CompleteJob(CraftJob job)
         {
             _jobs.Remove(job);
@@ -437,8 +696,14 @@ namespace Apocrife.Crafting
                     int left = inv.TryAdd(job.recipe.result, job.recipe.resultAmount);
                     if (left > 0)
                     {
-                        Debug.LogWarning("[Crafting] Не хватило места в инвентаре для " +
-                                         job.recipe.result.DisplayName + " (" + left + " шт осталось лишними)");
+                        // место в инвентаре могло занять что-то другое - результат не теряем,
+                        // а ждём свободного места и докладываем при первой возможности
+                        _pendingResults.Add(new ItemRequirement(job.recipe.result, left));
+
+                        if (logCrafts)
+                            Debug.LogWarning("[Crafting] Не хватило места в инвентаре для " +
+                                             job.recipe.result.DisplayName + " (" + left +
+                                             " шт ждут места в инвентаре)");
                     }
                 }
 

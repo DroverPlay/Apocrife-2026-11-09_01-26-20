@@ -36,7 +36,11 @@ namespace Apocrife.Crafting
         }
 
         /// <summary>Обновить содержимое слота по текущему заданию.</summary>
-        public void Refresh(CraftJob job, bool running)
+        /// <param name="job">Задание в этом слоте (null - слот свободен).</param>
+        /// <param name="running">Крафтится ли это задание прямо сейчас.</param>
+        /// <param name="copyNumber">Номер копии среди одинаковых рецептов (1..copyTotal).</param>
+        /// <param name="copyTotal">Сколько всего копий такого рецепта стоит в очереди.</param>
+        public void Refresh(CraftJob job, bool running, int copyNumber = 1, int copyTotal = 1)
         {
             if (job == null || job.recipe == null)
             {
@@ -48,17 +52,33 @@ namespace Apocrife.Crafting
                 return;
             }
 
-            if (nameLabel != null) nameLabel.text = job.recipe.DisplayName;
+            if (nameLabel != null)
+            {
+                nameLabel.text = copyTotal > 1
+                    ? string.Format("{0}  ×{1}", job.recipe.DisplayName, copyTotal)
+                    : job.recipe.DisplayName;
+            }
 
             if (statusLabel != null)
             {
-                statusLabel.text = running
-                    ? string.Format("Крафтится · осталось {0:0.#}с", job.RemainingSeconds)
-                    : "В очереди";
+                if (running)
+                {
+                    statusLabel.text = string.Format("Крафтится · осталось {0:0.#}с", job.RemainingSeconds);
+                }
+                else if (copyTotal > 1)
+                {
+                    statusLabel.text = string.Format("В очереди · копия {0} из {1}", copyNumber, copyTotal);
+                }
+                else
+                {
+                    statusLabel.text = "В очереди";
+                }
             }
 
-            if (progressRoot != null) progressRoot.SetActive(running);
-            if (progressFill != null && running) progressFill.fillAmount = Mathf.Clamp01(job.progress);
+            // у каждого слота свой прогресс: у крафтящегося он растёт,
+            // у ожидающих пока нулевой
+            if (progressRoot != null) progressRoot.SetActive(true);
+            if (progressFill != null) progressFill.fillAmount = Mathf.Clamp01(job.progress);
 
             if (cancelButton != null) cancelButton.gameObject.SetActive(true);
 
