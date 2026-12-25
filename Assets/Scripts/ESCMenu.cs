@@ -1,16 +1,22 @@
-using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using TMPro;
 using Muryotaisu;
 
 public class ESCMenu : MonoBehaviour
 {
     [SerializeField] private GameObject _menu;
     [SerializeField] private string _menuSceneName = "MainMenu";
+    [SerializeField] private Button _saveButton;
+    [SerializeField] private Button _loadButton;
 
     private bool _isOpen = false;
     private CameraController _cameraController;
     private MuryotaisuController _playerController;
+    private SaveSlotPanel _slotPanel;
 
     // Статический флаг: окно ESC может быть открыто, и пока оно открыто,
     // взаимодействие по прицелу (прицел, подбор по E) должно быть отключено.
@@ -28,9 +34,15 @@ public class ESCMenu : MonoBehaviour
         _cameraController = FindObjectOfType<CameraController>();
         _playerController = FindObjectOfType<MuryotaisuController>();
 
+        // В сценах, где меню не лежит в сцене (Game2, TestScene, Dungeon), строим его кодом.
+        if (_menu == null)
+            _menu = BuildRuntimeMenu();
+
         // сразу прячем меню паузы
         if (_menu != null)
             _menu.SetActive(false);
+
+        SetupSaveSlots();
 
         // при старте сцены курсор должен быть заблокирован
         LockCursor();
@@ -63,6 +75,13 @@ public class ESCMenu : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
+            // Панель выбора слота закрывается первой.
+            if (_isOpen && _slotPanel != null && _slotPanel.IsOpen)
+            {
+                _slotPanel.Hide();
+                return;
+            }
+
             ToggleMenu();
         }
     }
@@ -71,6 +90,9 @@ public class ESCMenu : MonoBehaviour
     {
         _isOpen = !_isOpen;
         _anyOpen = _isOpen;
+
+        if (_slotPanel != null)
+            _slotPanel.Hide();
 
         if (_menu != null)
             _menu.SetActive(_isOpen);
@@ -138,6 +160,225 @@ public class ESCMenu : MonoBehaviour
         }
     }
 
+    // ---------------------------------------------------------------
+    // Меню, построенное кодом (для сцен без сценового UI меню)
+    // ---------------------------------------------------------------
+
+    private TMP_FontAsset ResolveFont()
+    {
+        if (_menu != null)
+        {
+            TMP_Text label = _menu.GetComponentInChildren<TMP_Text>(true);
+            if (label != null && label.font != null) return label.font;
+        }
+
+        EscMenuAssets assets = Resources.Load<EscMenuAssets>("EscMenuAssets");
+        if (assets != null && assets.font != null) return assets.font;
+
+        if (assets == null)
+            Debug.LogError("[ESCMenu] Не найден ресурс EscMenuAssets (Assets/Resources/EscMenuAssets.asset).");
+
+        return TMP_Settings.defaultFontAsset;
+    }
+
+    private GameObject BuildRuntimeMenu()
+    {
+        GameObject canvasGo = new GameObject("ESCMenuCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasGo.transform.SetParent(transform, false);
+
+        Canvas canvas = canvasGo.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 100;
+
+        CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        TMP_FontAsset font = ResolveFont();
+
+        RectTransform panel = CreateRect("BGMenu", canvasGo.transform);
+        panel.anchorMin = new Vector2(0.5f, 0.5f);
+        panel.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.pivot = new Vector2(0.5f, 0.5f);
+        panel.sizeDelta = new Vector2(700f, 1000f);
+        panel.anchoredPosition = Vector2.zero;
+
+        Image background = panel.gameObject.AddComponent<Image>();
+        background.color = new Color(0f, 0f, 0f, 0.55f);
+        background.raycastTarget = true;
+
+        // Раскладка как в сцене Game (шаг 130, x = 350).
+        CreateRuntimeButton(panel, "ContinueButton", "Продолжить", -230f, font, ResumeGame);
+        _saveButton = CreateRuntimeButton(panel, "SaveButton", "Сохранить", -360f, font, null);
+        _loadButton = CreateRuntimeButton(panel, "LoadButton", "Загрузить", -490f, font, null);
+        CreateRuntimeButton(panel, "GoToMenuButton", "В меню", -620f, font, ReturnToMenu);
+        CreateRuntimeButton(panel, "ExitButton", "Выйти из игры", -750f, font, QuitGame);
+
+        return panel.gameObject;
+    }
+
+    private static Button CreateRuntimeButton(Transform parent, string name, string label, float y,
+        TMP_FontAsset font, UnityAction onClick)
+    {
+        RectTransform rt = CreateRect(name, parent);
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(650f, 100f);
+        rt.anchoredPosition = new Vector2(350f, y);
+
+        Image image = rt.gameObject.AddComponent<Image>();
+        image.color = new Color(0.85f, 0.85f, 0.85f, 1f);
+
+        Button button = rt.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+
+        ColorBlock colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(0.93f, 0.93f, 0.93f, 1f);
+        colors.pressedColor = new Color(0.78f, 0.78f, 0.78f, 1f);
+        colors.selectedColor = Color.white;
+        colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.55f);
+        colors.fadeDuration = 0.1f;
+        button.colors = colors;
+
+        RectTransform textRt = CreateRect("Text", rt);
+        textRt.anchorMin = Vector2.zero;
+        textRt.anchorMax = Vector2.one;
+        textRt.offsetMin = new Vector2(10f, 4f);
+        textRt.offsetMax = new Vector2(-10f, -4f);
+
+        TextMeshProUGUI tmp = textRt.gameObject.AddComponent<TextMeshProUGUI>();
+        tmp.font = font;
+        tmp.text = label;
+        tmp.fontSize = 34f;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = new Color(0.08f, 0.08f, 0.08f, 1f);
+        tmp.enableAutoSizing = true;
+        tmp.fontSizeMin = 16f;
+        tmp.fontSizeMax = 34f;
+        tmp.raycastTarget = false;
+
+        if (onClick != null) button.onClick.AddListener(onClick);
+        return button;
+    }
+
+    private static RectTransform CreateRect(string name, Transform parent)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.layer = parent.gameObject.layer;
+
+        RectTransform rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        return rt;
+    }
+
+    // ---------------------------------------------------------------
+    // Сохранение / загрузка (4 слота)
+    // ---------------------------------------------------------------
+
+    private void SetupSaveSlots()
+    {
+        if (_saveButton == null && _menu != null)
+        {
+            Transform t = _menu.transform.Find("SaveButton");
+            if (t != null) _saveButton = t.GetComponent<Button>();
+        }
+        if (_loadButton == null && _menu != null)
+        {
+            Transform t = _menu.transform.Find("LoadButton");
+            if (t != null) _loadButton = t.GetComponent<Button>();
+        }
+
+        if (_saveButton != null) _saveButton.onClick.AddListener(OnSaveClicked);
+        if (_loadButton != null) _loadButton.onClick.AddListener(OnLoadClicked);
+
+        TMP_FontAsset font = ResolveFont();
+
+        // Панель крепим к родителю меню (Canvas), чтобы затемнение закрывало весь экран.
+        Transform parent = _menu != null && _menu.transform.parent != null ? _menu.transform.parent : transform;
+        _slotPanel = SaveSlotPanel.Create(parent, font, "Сохранение");
+        _slotPanel.SlotClicked += OnSlotChosen;
+        _slotPanel.BackClicked += OnSlotPanelBack;
+        _slotPanel.Hide();
+    }
+
+    private void OnSaveClicked()
+    {
+        if (_slotPanel == null) return;
+        _slotPanel.Show(true, "Сохранить игру — выберите слот");
+    }
+
+    private void OnLoadClicked()
+    {
+        if (_slotPanel == null) return;
+        _slotPanel.Show(false, "Загрузить игру — выберите слот");
+    }
+
+    private void OnSlotChosen(int slot)
+    {
+        if (_slotPanel == null) return;
+
+        // Режим сохранения: пишем текущее состояние в выбранный слот.
+        if (_slotPanel.IsSaving)
+        {
+            bool saved = GameSaveSystem.SaveGame(slot);
+            _slotPanel.Refresh();
+            _slotPanel.SetStatus(saved ? "Сохранено в слот " + slot : "Не удалось сохранить игру");
+            return;
+        }
+
+        // Режим загрузки: читаем слот и перезагружаем сцену с восстановлением позиции.
+        GameSaveSystem.SaveData data = GameSaveSystem.ReadSlot(slot);
+        if (data == null)
+        {
+            _slotPanel.SetStatus("Сохранение не найдено");
+            return;
+        }
+
+        if (!GameSaveSystem.CanLoad(data))
+        {
+            _slotPanel.SetStatus("Сохранение повреждено: сцена недоступна");
+            return;
+        }
+
+        GameSaveSystem.CurrentSlot = slot;
+        CloseMenuForLoad();
+
+        if (!GameSaveSystem.LoadFromData(data, null))
+            Debug.LogError("[ESCMenu] Не удалось загрузить сохранение из слота " + slot);
+    }
+
+    private void OnSlotPanelBack()
+    {
+        if (_slotPanel != null) _slotPanel.Hide();
+    }
+
+    /// <summary>Закрыть меню перед загрузкой сохранённой сцены (время и управление возвращаем).</summary>
+    private void CloseMenuForLoad()
+    {
+        if (_slotPanel != null) _slotPanel.Hide();
+        if (_menu != null) _menu.SetActive(false);
+
+        _isOpen = false;
+        _anyOpen = false;
+
+        Time.timeScale = 1f;
+        EnableControls();
+    }
+
+    private void AutoSave()
+    {
+        int slot = GameSaveSystem.CurrentSlot;
+        if (!GameSaveSystem.SaveGame(slot))
+            Debug.LogWarning("[ESCMenu] Автосохранение в слот " + slot + " не удалось.");
+    }
+
+    // ---------------------------------------------------------------
+    // Кнопки меню паузы
+    // ---------------------------------------------------------------
+
     public void BackToMenu()
     {
         ReturnToMenu();
@@ -146,6 +387,9 @@ public class ESCMenu : MonoBehaviour
     public void ReturnToMenu()
     {
         Debug.Log("Возвращаемся в главное меню...");
+
+        // Сохраняем прогресс перед уходом в главное меню.
+        AutoSave();
 
         // восстанавливаем время и управление
         Time.timeScale = 1f;
@@ -163,6 +407,9 @@ public class ESCMenu : MonoBehaviour
     public void QuitGame()
     {
         Debug.Log("Выход из игры");
+
+        // Сохраняем прогресс перед выходом из игры.
+        AutoSave();
 
         // восстанавливаем время
         Time.timeScale = 1f;

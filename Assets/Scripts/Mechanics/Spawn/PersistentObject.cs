@@ -4,12 +4,17 @@ using System.Collections;
 
 public class PersistentObject : MonoBehaviour
 {
-    [Header("Быстрая загрузка (для кнопок UI, если нужно)")]
+    [Header("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ UI, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)")]
     public string targetScene;
     public string targetSpawnID;
 
     private static PersistentObject instance;
     private static string pendingSpawnID = "";
+
+    // РџРѕР·РёС†РёСЏ РёР· СЃР»РѕС‚Р° СЃРѕС…СЂР°РЅРµРЅРёСЏ (GameSaveSystem): РёРјРµРµС‚ РїСЂРёРѕСЂРёС‚РµС‚ РЅР°Рґ С‚РѕС‡РєРѕР№ СЃРїР°РІРЅР°.
+    private static Vector3 pendingPosition;
+    private static Vector3 pendingRotation;
+    private static bool hasPendingPosition;
 
     public static PersistentObject Instance => instance;
 
@@ -20,8 +25,8 @@ public class PersistentObject : MonoBehaviour
     private void Awake()
     {
         Application.targetFrameRate = 60;
-        // Новый экземпляр персонажа вытесняет старый: иначе новый персонаж
-        // уничтожал бы сам себя и игрок пропадал бы с экрана.
+        // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
         if (instance != null && instance != this)
         {
             PersistentObject old = instance;
@@ -49,8 +54,8 @@ public class PersistentObject : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // В главном меню игрок не нужен: сохраняем внешность и убираем персонажа,
-        // чтобы следующий вход в CreateCharacter создал нового видимого игрока.
+        // пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ,
+        // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ CreateCharacter пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
         if (scene.name == "MainMenu")
         {
             LeaveForMenu();
@@ -66,6 +71,9 @@ public class PersistentObject : MonoBehaviour
         if (customizer != null)
             customizer.SaveCharacter();
 
+        pendingSpawnID = "";
+        hasPendingPosition = false;
+
         Destroy(gameObject);
     }
 
@@ -78,6 +86,26 @@ public class PersistentObject : MonoBehaviour
     private IEnumerator SetSpawnAfterLoad()
     {
         yield return new WaitForEndOfFrame();
+
+        // РџРѕР·РёС†РёСЏ РёР· СЃР»РѕС‚Р° СЃРѕС…СЂР°РЅРµРЅРёСЏ РёРјРµРµС‚ РїСЂРёРѕСЂРёС‚РµС‚ РЅР°Рґ С‚РѕС‡РєРѕР№ СЃРїР°РІРЅР°.
+        if (hasPendingPosition)
+        {
+            hasPendingPosition = false;
+
+            if (characterController == null)
+                characterController = GetComponent<CharacterController>();
+
+            if (characterController != null)
+                characterController.enabled = false;
+
+            transform.SetPositionAndRotation(pendingPosition, Quaternion.Euler(pendingRotation));
+
+            if (characterController != null)
+                characterController.enabled = true;
+
+            Debug.Log($"[PersistentObject] Restored saved position in scene '{SceneManager.GetActiveScene().name}'");
+            yield break;
+        }
 
         if (string.IsNullOrWhiteSpace(pendingSpawnID))
         {
@@ -145,7 +173,33 @@ public class PersistentObject : MonoBehaviour
             return;
         }
 
+        hasPendingPosition = false;
         pendingSpawnID = spawnID;
+        SceneManager.LoadScene(sceneName);
+    }
+
+    /// <summary>
+    /// Р—Р°РіСЂСѓР·РёС‚СЊ СЃС†РµРЅСѓ Рё РїРѕСЃР»Рµ РµС‘ Р·Р°РіСЂСѓР·РєРё РїРѕСЃС‚Р°РІРёС‚СЊ РїРµСЂСЃРѕРЅР°Р¶Р° РІ СЃРѕС…СЂР°РЅС‘РЅРЅСѓСЋ РїРѕР·РёС†РёСЋ
+    /// (РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ СЃРёСЃС‚РµРјРѕР№ СЃР»РѕС‚РѕРІ СЃРѕС…СЂР°РЅРµРЅРёСЏ GameSaveSystem).
+    /// </summary>
+    public void LoadSceneAt(string sceneName, Vector3 position, Vector3 rotationEuler)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName))
+        {
+            Debug.LogError("[PersistentObject] Scene name is empty.");
+            return;
+        }
+
+        if (!IsSceneInBuild(sceneName))
+        {
+            Debug.LogError($"[PersistentObject] Scene '{sceneName}' is not in Build Settings.");
+            return;
+        }
+
+        pendingSpawnID = "";
+        pendingPosition = position;
+        pendingRotation = rotationEuler;
+        hasPendingPosition = true;
         SceneManager.LoadScene(sceneName);
     }
 

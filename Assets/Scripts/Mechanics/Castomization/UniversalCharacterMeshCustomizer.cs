@@ -174,6 +174,61 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
     // GENDER
     // -------------------------
 
+    // === —нимок внешности дл€ системы слотов сохранени€ (GameSaveSystem) ===
+
+    /// <summary>—обрать текущие значени€ внешности (те же ключи PlayerPrefs, что пишет SaveCharacter).</summary>
+    public void CaptureAppearancePrefs(System.Collections.Generic.List<AppearancePrefEntry> target)
+    {
+        if (target == null) return;
+
+        target.Clear();
+        target.Add(new AppearancePrefEntry { key = saveKeyPrefix + "Gender", value = (int)currentGender });
+
+        if (maleParts != null)
+        {
+            for (int i = 0; i < maleParts.Length; i++)
+            {
+                if (maleParts[i] == null) continue;
+                target.Add(new AppearancePrefEntry { key = saveKeyPrefix + "Male_" + maleParts[i].category.ToString(), value = maleParts[i].currentIndex });
+            }
+        }
+
+        if (femaleParts != null)
+        {
+            for (int i = 0; i < femaleParts.Length; i++)
+            {
+                if (femaleParts[i] == null) continue;
+                target.Add(new AppearancePrefEntry { key = saveKeyPrefix + "Female_" + femaleParts[i].category.ToString(), value = femaleParts[i].currentIndex });
+            }
+        }
+
+        if (unisexParts != null)
+        {
+            for (int i = 0; i < unisexParts.Length; i++)
+            {
+                if (unisexParts[i] == null) continue;
+                target.Add(new AppearancePrefEntry { key = saveKeyPrefix + "Unisex_" + unisexParts[i].category.ToString(), value = unisexParts[i].currentIndex });
+            }
+        }
+    }
+
+    /// <summary>«аписать значени€ внешности из слота в PlayerPrefs и применить их к персонажу.</summary>
+    public void ApplyAppearancePrefs(System.Collections.Generic.List<AppearancePrefEntry> source)
+    {
+        if (source != null)
+        {
+            for (int i = 0; i < source.Count; i++)
+            {
+                AppearancePrefEntry e = source[i];
+                if (e == null || string.IsNullOrEmpty(e.key)) continue;
+                PlayerPrefs.SetInt(e.key, e.value);
+            }
+        }
+
+        PlayerPrefs.Save();
+        LoadCharacter();
+    }
+
     public void SetMale() => ApplyGender(CharacterGender.Male);
     public void SetFemale() => ApplyGender(CharacterGender.Female);
 
