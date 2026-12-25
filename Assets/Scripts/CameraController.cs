@@ -5,22 +5,22 @@ namespace Muryotaisu
 {
     public class CameraController : MonoBehaviour
     {
-        [Header("Цели и настройки")]
+        [Header("пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")]
         public Transform player;
         public Transform firstPersonCameraPos;
         public Transform thirdPersonCameraPos;
 
-        [Header("Настройки камеры")]
+        [Header("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ")]
         public float mouseSensitivity = 2f;
         public float cameraSmoothness = 5f;
         public float minVerticalAngle = -80f;
         public float maxVerticalAngle = 80f;
 
-        [Header("Настройки третьего лица")]
+        [Header("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ")]
         public float thirdPersonDistance = 3f;
         public float thirdPersonHeight = 1.5f;
 
-        [Header("Режимы камеры")]
+        [Header("пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ")]
         public bool firstPersonMode = false;
         public KeyCode toggleCameraKey = KeyCode.V;
 
@@ -29,13 +29,13 @@ namespace Muryotaisu
         private float currentYRotation = 0f;
         private Vector3 currentVelocity;
 
-        // Для плавного переключения
+        // пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         private bool isTransitioning = false;
         private float transitionProgress = 0f;
         private Vector3 transitionStartPos;
         private Quaternion transitionStartRot;
 
-        // Новые переменные для плавности
+        // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         private Vector3 smoothVelocity = Vector3.zero;
         private Quaternion smoothCameraRotation;
         private bool isCameraInitialized = false;
@@ -53,7 +53,7 @@ namespace Muryotaisu
             else
                 transform.SetParent(thirdPersonCameraPos);
 
-            // Инициализируем начальный поворот камеры
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
             smoothCameraRotation = transform.rotation;
             isCameraInitialized = true;
 
@@ -63,7 +63,7 @@ namespace Muryotaisu
         private void OnPauseStateChanged(bool isPaused)
         {
             _isPaused = isPaused;
-            Debug.Log($"CameraController: Получено состояние паузы = {isPaused}");
+            Debug.Log($"CameraController: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ = {isPaused}");
         }
         void Update()
         {
@@ -71,6 +71,9 @@ namespace Muryotaisu
 
 
             if (_isPaused) return;
+
+            // РџРѕРєР° РѕС‚РєСЂС‹С‚ СЃСѓРЅРґСѓРє, РєР°РјРµСЂСѓ РЅРµ РІСЂР°С‰Р°РµРј Рё РЅРµ РїРµСЂРµРєР»СЋС‡Р°РµРј.
+            if (Apocrife.Inventory.ChestUI.AnyOpen) return;
 
             if (Input.GetKeyDown(toggleCameraKey) && !isTransitioning && CanSwitchCamera())
             {
@@ -114,7 +117,7 @@ namespace Muryotaisu
 
             if (firstPersonMode)
             {
-                // ПЕРВОЕ ЛИЦО
+                // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
                 player.Rotate(Vector3.up * mouseX);
 
                 currentXRotation -= mouseY;
@@ -123,20 +126,20 @@ namespace Muryotaisu
             }
             else
             {
-                // ТРЕТЬЕ ЛИЦО - плавное вращение камеры
+                // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
                 if (Mathf.Abs(mouseX) > 0.01f || Mathf.Abs(mouseY) > 0.01f)
                 {
                     currentYRotation += mouseX;
                     currentXRotation -= mouseY;
                     currentXRotation = Mathf.Clamp(currentXRotation, minVerticalAngle, maxVerticalAngle);
 
-                    // Сразу применяем поворот при движении мышью
+                    // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ
                     Quaternion targetRotation = Quaternion.Euler(currentXRotation, currentYRotation, 0);
                     smoothCameraRotation = targetRotation;
                 }
                 else
                 {
-                    // Плавная интерполяция когда мышь не двигается
+                    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
                     Quaternion targetRotation = Quaternion.Euler(currentXRotation, currentYRotation, 0);
                     smoothCameraRotation = Quaternion.Slerp(smoothCameraRotation, targetRotation, cameraSmoothness * Time.deltaTime);
                 }
@@ -155,11 +158,11 @@ namespace Muryotaisu
         {
             if (player != null && isCameraInitialized)
             {
-                // Используем сглаженный поворот камеры
+                // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
                 Vector3 direction = smoothCameraRotation * Vector3.back;
                 Vector3 desiredPosition = player.position + direction * thirdPersonDistance + Vector3.up * thirdPersonHeight;
 
-                // Проверяем коллизии с улучшенным сглаживанием
+                // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
                 RaycastHit hit;
                 Vector3 actualPosition = desiredPosition;
                 if (Physics.Linecast(player.position + Vector3.up * 1.5f, desiredPosition, out hit))
@@ -167,10 +170,10 @@ namespace Muryotaisu
                     actualPosition = hit.point - direction * 0.3f;
                 }
 
-                // Более плавное перемещение камеры
+                // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
                 transform.position = Vector3.SmoothDamp(transform.position, actualPosition, ref smoothVelocity, 0.1f);
 
-                // Плавный взгляд на персонажа
+                // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
                 Vector3 lookTarget = player.position + Vector3.up * 1.5f;
                 Quaternion targetLookRotation = Quaternion.LookRotation(lookTarget - transform.position);
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetLookRotation, cameraSmoothness * Time.deltaTime);
@@ -178,8 +181,8 @@ namespace Muryotaisu
         }
 
         //
-        //  Камера без игрока или без точки первого лица переключать вид не может.
-        //  (например, лишняя камера в сцене) - просто игнорируем нажатие.
+        //  пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ.
+        //  (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ) - пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
         private bool CanSwitchCamera()
         {
             return player != null && firstPersonCameraPos != null;
@@ -239,7 +242,7 @@ namespace Muryotaisu
             }
         }
 
-        // Метод для обновления поворота камеры из внешнего скрипта
+        // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         public void UpdateCameraRotation(float yaw, float pitch)
         {
             currentYRotation = yaw;
@@ -262,7 +265,7 @@ namespace Muryotaisu
             }
             else
             {
-                // Fallback если GameNetworkManager не существует
+                // Fallback пїЅпїЅпїЅпїЅ GameNetworkManager пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
                 if (Cursor.lockState == CursorLockMode.Locked)
                 {
                     Cursor.lockState = CursorLockMode.None;
@@ -278,7 +281,7 @@ namespace Muryotaisu
 
         //private bool IsGamePaused()
         //{
-        //    Debug.Log("CameraController: Update пропущен из-за паузы");
+        //    Debug.Log("CameraController: Update пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ");
         //    return GameStateManager.Instance != null && GameStateManager.Instance.IsPaused;
         //}
     }

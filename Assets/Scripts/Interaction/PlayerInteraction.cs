@@ -89,6 +89,7 @@ namespace Apocrife.Interaction
         public static bool CanInteract()
         {
             if (InventoryUI.AnyOpen) return false;
+            if (ChestUI.AnyOpen) return false;
             if (CraftingUI.AnyOpen) return false;
             if (Apocrife.Dev.DevMenu.AnyOpen) return false;
             if (ESCMenu.AnyOpen) return false;
@@ -126,6 +127,7 @@ namespace Apocrife.Interaction
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
             Transform player = GetPlayerTransform();
+            Vector3 sightOrigin = GetSightOrigin(cam, player);
 
             for (int i = 0; i < hits.Length; i++)
             {
@@ -136,11 +138,23 @@ namespace Apocrife.Interaction
                 if (IsPlayerCollider(col, player)) continue;
 
                 InteractionTarget target = col.GetComponentInParent<InteractionTarget>();
-                if (target == null || !target.IsAvailable) continue;
+                if (target != null)
+                {
+                    if (target.IsAvailable && IsReachable(target, player) &&
+                        !IsObstructed(target, sightOrigin, player))
+                    {
+                        return target;
+                    }
 
-                if (!IsReachable(target, player)) continue;
+                    if (col.isTrigger) continue;
+                    return null;
+                }
 
-                return target;
+                // триггеры (подбор предметов, зоны и т.п.) обзор не перекрывают
+                if (col.isTrigger) continue;
+
+                // первое твёрдое препятствие (стена, дверь, пропс) перекрывает цель
+                return null;
             }
 
             return null;
@@ -175,6 +189,7 @@ namespace Apocrife.Interaction
             forward.Normalize();
 
             Transform player = GetPlayerTransform();
+            Vector3 sightOrigin = GetSightOrigin(cam, player);
 
             InteractionTarget best = null;
             float bestDistance = float.MaxValue;
@@ -199,6 +214,9 @@ namespace Apocrife.Interaction
 
                 // и по расстоянию до персонажа
                 if (!IsReachable(t, player)) continue;
+
+                // между персонажем и целью не должно быть стены/препятствия
+                if (IsObstructed(t, sightOrigin, player)) continue;
 
                 if (along < bestDistance)
                 {
@@ -237,6 +255,55 @@ namespace Apocrife.Interaction
 
             float limit = target.maxDistance > 0f ? target.maxDistance : 4f;
             return Vector3.Distance(player.position, target.FocusPoint) <= limit;
+        }
+
+        /// <summary>Точка обзора: уровень глаз/груди персонажа, иначе позиция камеры.</summary>
+        private static Vector3 GetSightOrigin(Camera cam, Transform player)
+        {
+            if (player != null)
+            {
+                CharacterController cc = player.GetComponentInChildren<CharacterController>();
+                if (cc != null)
+                {
+                    return cc.transform.TransformPoint(cc.center + Vector3.up * (cc.height * 0.25f));
+                }
+                return player.position + Vector3.up * 1.4f;
+            }
+
+            return cam != null ? cam.transform.position : Vector3.up * 1.4f;
+        }
+
+        /// <summary>
+        /// Перекрыт ли прямой обзор от точки обзора до FocusPoint цели.
+        /// Игнорируются коллайдеры персонажа, самой цели и триггеры; стены, двери, пропсы и прочие
+        /// твёрдые коллайдеры считаются препятствием.
+        /// </summary>
+        private static bool IsObstructed(InteractionTarget target, Vector3 origin, Transform player)
+        {
+            if (target == null) return true;
+
+            Vector3 end = target.FocusPoint;
+            Vector3 delta = end - origin;
+            float distance = delta.magnitude;
+            if (distance <= 0.001f) return false;
+
+            RaycastHit[] hits = Physics.RaycastAll(origin, delta / distance, distance,
+                GetInteractionMask(), QueryTriggerInteraction.Collide);
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider col = hits[i].collider;
+                if (col == null) continue;
+                if (IsPlayerCollider(col, player)) continue;
+                if (col.isTrigger) continue;
+
+                InteractionTarget owner = col.GetComponentInParent<InteractionTarget>();
+                if (owner == target) continue;
+
+                return true;
+            }
+
+            return false;
         }
 
         /// <summary>Коллайдер принадлежит персонажу.</summary>

@@ -1,0 +1,272 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca1e1a67e3d79234a8b1d9af66f9544c, type: 3}
+  m_Name: ChestLootTable
+  m_EditorClassIdentifier: 
+  categories:
+  - name: "\u0421\u044B\u0440\u044C\u0451"
+    chancePercent: 50
+    minStacks: 1
+    maxStacks: 1
+    items:
+    - itemId: mat_plastic
+      weight: 1
+      minCount: 2
+      maxCount: 8
+      enabled: 1
+    - itemId: mat_wood
+      weight: 1
+      minCount: 2
+      maxCount: 8
+      enabled: 1
+    - itemId: mat_glass
+      weight: 1
+      minCount: 2
+      maxCount: 8
+      enabled: 1
+    - itemId: mat_rubber
+      weight: 1
+      minCount: 2
+      maxCount: 8
+      enabled: 1
+    - itemId: mat_metal
+      weight: 1
+      minCount: 2
+      maxCount: 8
+      enabled: 1
+  - name: "\u041F\u043E\u043B\u0443\u0444\u0430\u0431\u0440\u0438\u043A\u0430\u0442\u044B"
+    chancePercent: 20
+    minStacks: 1
+    maxStacks: 1
+    items:
+    - itemId: semi_brake_caliper
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_brake_disc
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_cabin_shell
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_control_arm
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_exhaust_pipe
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_glass_pane
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_lens
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_metal_frame
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_metal_plate
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_metal_rod
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_molded_plastic
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_rubber_hose
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_soft_goods
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_spring
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_subframe
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_swaybar
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: semi_wiring
+      weight: 1
+      minCount: 1
+      maxCount: 2
+      enabled: 1
+    - itemId: mat_bolt
+      weight: 1
+      minCount: 3
+      maxCount: 6
+      enabled: 1
+  - name: "\u0413\u043E\u0442\u043E\u0432\u044B\u0435 \u0434\u0435\u0442\u0430\u043B\u0438"
+    chancePercent: 2
+    minStacks: 1
+    maxStacks: 1
+    items:
+    - itemId: part_Brakes
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Bumper_Front
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Bumper_Rear
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Door_FL
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Door_RL
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Exhaust
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Fender_FL
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_FogLights_L
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Front_Gear
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Front_Suspension
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Glass_Rear
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Glass_Windshield_Inner
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Hatch
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Headlight_FL
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Hood
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Mirror_FL
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Rear_Gear
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Rear_Suspension
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Roof
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Salon
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Skirt_L
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Taillight_Center_L
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Taillight_L
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Underbody
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+    - itemId: part_Wheel
+      weight: 1
+      minCount: 1
+      maxCount: 1
+      enabled: 1
+  fixedSeed: 0
+  logLoot: 0

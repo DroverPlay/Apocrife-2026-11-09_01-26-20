@@ -7547,6 +7547,7 @@ MonoBehaviour:
   installKey: 101
   keepGhostsDimmed: 0
   hideUIWhenLookingAway: 1
+  installedMessageTime: 2.5
 --- !u!1 &8593451974600188447
 GameObject:
   m_ObjectHideFlags: 0

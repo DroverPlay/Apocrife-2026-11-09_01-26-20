@@ -25,6 +25,7 @@ namespace Apocrife.UI
         private static readonly string[] GameplayScenes =
         {
             "Game",
+            "Game2",
             "TestScene",
             "Dungeon"
         };

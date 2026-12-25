@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a23caa8025ab0449b23445320da3f65, type: 3}
+  m_Name: DungeonKitCatalog
+  m_EditorClassIdentifier: 
+  cellSize: 2
+  wallHeight: 3
+  entries:
+  - id: DUN_Ceiling_V01
+    category: 6
+    prefab: {fileID: 259207672604373206, guid: 50fb2bbacc550e34781aa82995a27736, type: 3}
+    weight: 1
+    variantGroup: Ceiling
+  - id: DUN_Chest_V01
+    category: 10
+    prefab: {fileID: 5687974983815720241, guid: abdd78237018e554294e9cc8f0ad1078, type: 3}
+    weight: 1
+    variantGroup: Chest
+  - id: DUN_Column_V01
+    category: 1
+    prefab: {fileID: 3795551803845370676, guid: 4677c948379ae3842a0f110e9d4a5b35, type: 3}
+    weight: 1
+    variantGroup: Column
+  - id: DUN_Door_Leaf_V01
+    category: 8
+    prefab: {fileID: 5833306174884898072, guid: 954e21c0149a8e44ab73b87c75ed803e, type: 3}
+    weight: 1
+    variantGroup: Door_Leaf
+  - id: DUN_Floor_V01
+    category: 0
+    prefab: {fileID: 4725126375197199725, guid: 9c97436f6562c79469444fe839c4200c, type: 3}
+    weight: 1
+    variantGroup: Floor
+  - id: DUN_Floor_V02
+    category: 0
+    prefab: {fileID: 2000185495111310358, guid: 4bdc0b4524abcc041b9df5a54165a311, type: 3}
+    weight: 1
+    variantGroup: Floor
+  - id: DUN_Floor_V03
+    category: 0
+    prefab: {fileID: 7047380564340038509, guid: a29ea654889e38b409e706965250ed28, type: 3}
+    weight: 1
+    variantGroup: Floor
+  - id: DUN_Prop_Barrel_V01
+    category: 12
+    prefab: {fileID: 1299208488809675502, guid: 29e65338a8594a742941372c4b577eb1, type: 3}
+    weight: 1
+    variantGroup: Prop_Barrel
+  - id: DUN_Prop_Bone_V01
+    category: 12
+    prefab: {fileID: 4570723162594338057, guid: 702cf3f93c7b51541bbb117fd6c6da5c, type: 3}
+    weight: 1
+    variantGroup: Prop_Bone
+  - id: DUN_Prop_Chair_V01
+    category: 12
+    prefab: {fileID: 7237659138742541258, guid: 9ca843dc06630a74aaafff04ae2f5d8e, type: 3}
+    weight: 1
+    variantGroup: Prop_Chair
+  - id: DUN_Prop_Crate_V01
+    category: 12
+    prefab: {fileID: 7628252485434721185, guid: 34f020d6d1a47844490eec0917989b04, type: 3}
+    weight: 1
+    variantGroup: Prop_Crate
+  - id: DUN_Prop_Skull_V01
+    category: 12
+    prefab: {fileID: 9137744330017294642, guid: 2ed4930dde8ad1743a35fbf84add6a60, type: 3}
+    weight: 1
+    variantGroup: Prop_Skull
+  - id: DUN_Prop_Table_V01
+    category: 12
+    prefab: {fileID: 1592675994893632082, guid: 75a06cc553cb7184d9607d69ddb62b8c, type: 3}
+    weight: 1
+    variantGroup: Prop_Table
+  - id: DUN_Stairs_V01
+    category: 7
+    prefab: {fileID: 1787350880297303045, guid: a6fd3fbc32fc0114d8e90b57c55bdfa8, type: 3}
+    weight: 1
+    variantGroup: Stairs
+  - id: DUN_Torch_V01
+    category: 11
+    prefab: {fileID: 934387042503653444, guid: a470308dbe55a8047856dfd9962ee90b, type: 3}
+    weight: 1
+    variantGroup: Torch
+  - id: DUN_Wall_Bars_V01
+    category: 9
+    prefab: {fileID: 3698056290189327435, guid: 60c0e24b8d0f5ba46a455482a2bc857c, type: 3}
+    weight: 1
+    variantGroup: Wall_Bars
+  - id: DUN_Wall_Bars_V02
+    category: 9
+    prefab: {fileID: 8207169032997608386, guid: 7b94187dec09de044ae0538b71ca7c1f, type: 3}
+    weight: 1
+    variantGroup: Wall_Bars
+  - id: DUN_Wall_Bars_V03
+    category: 9
+    prefab: {fileID: 3548630979244648911, guid: d8ae06eeb99d2224d88f3ee85c93b841, type: 3}
+    weight: 1
+    variantGroup: Wall_Bars
+  - id: DUN_Wall_Door_V01
+    category: 3
+    prefab: {fileID: 3225747680974400227, guid: 0109abcd1af4cf6478c8cf65d30bfec8, type: 3}
+    weight: 1
+    variantGroup: Wall_Door
+  - id: DUN_Wall_Half_V01
+    category: 5
+    prefab: {fileID: 727636989721810845, guid: 105b34d99abbf3d42862b88be020309a, type: 3}
+    weight: 1
+    variantGroup: Wall_Half
+  - id: DUN_Wall_Straight_V01
+    category: 2
+    prefab: {fileID: 3587902641941901934, guid: 7f9d2e4f0db43e443a1a13aa7b5f20ca, type: 3}
+    weight: 1
+    variantGroup: Wall_Straight
+  - id: DUN_Wall_Straight_V02
+    category: 2
+    prefab: {fileID: 6885681797296855526, guid: 34015375a9266424db1e49fe3be4ed8c, type: 3}
+    weight: 1
+    variantGroup: Wall_Straight
+  - id: DUN_Wall_Straight_V03
+    category: 2
+    prefab: {fileID: 309976664133498584, guid: efbcd7acd080f8a4aa1b10ea177b9890, type: 3}
+    weight: 1
+    variantGroup: Wall_Straight
+  - id: DUN_Wall_Window_V01
+    category: 4
+    prefab: {fileID: 1766830726882729400, guid: 51bef507df90cb64a88e79edeadb370e, type: 3}
+    weight: 1
+    variantGroup: Wall_Window

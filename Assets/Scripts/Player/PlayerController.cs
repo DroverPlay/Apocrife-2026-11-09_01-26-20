@@ -4,18 +4,18 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
-    [Header("Настройки движения")]
+    [Header("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")]
     public float walkSpeed = 5f;
     public float runSpeed = 10f;
     public float jumpHeight = 1.5f;
     public float gravity = -9.81f;
 
-    [Header("Поворот")]
-    [Tooltip("Если включено, персонаж всегда смотрит лицом туда, куда направлена камера")]
+    [Header("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ")]
+    [Tooltip("пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ")]
     public bool faceCameraDirection = true;
     public float rotationSpeed = 10f;
 
-    [Header("Режим движения")]
+    [Header("пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ")]
     public bool useCameraRelative = true;
 
     private CharacterController controller;
@@ -23,7 +23,7 @@ public class PlayerController : MonoBehaviour
     private Vector3 velocity;
     private bool isGrounded;
 
-    // -------- ОБНОВЛЕННЫЕ ДАННЫЕ ДЛЯ АНИМАЦИИ --------
+    // -------- пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ --------
     public float InputX { get; private set; }
     public float InputY { get; private set; }
     public bool IsGrounded { get; private set; }
@@ -79,6 +79,19 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        // РџРѕРєР° РѕС‚РєСЂС‹С‚ СЃСѓРЅРґСѓРє, РґРІРёР¶РµРЅРёРµ Рё РїСЂС‹Р¶РѕРє Р·Р°Р±Р»РѕРєРёСЂРѕРІР°РЅС‹.
+        if (Apocrife.Inventory.ChestUI.AnyOpen)
+        {
+            isGrounded = controller.isGrounded;
+            IsGrounded = isGrounded;
+            InputX = 0f;
+            InputY = 0f;
+            IsRunning = false;
+            JumpTriggered = false;
+            MoveDirection = Vector3.zero;
+            return;
+        }
+
         HandleGroundCheck();
         HandleMovementAndGravity();
         HandleJump();
@@ -87,18 +100,18 @@ public class PlayerController : MonoBehaviour
 
     private void HandleGroundCheck()
     {
-        // Базовая проверка от встроенного контроллера
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         isGrounded = controller.isGrounded;
 
-        // ДОПОЛНИТЕЛЬНАЯ ПРОВЕРКА ЛУЧОМ (Если контроллер временно потерял землю)
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ)
         if (!isGrounded)
         {
-            // Пускаем луч из центра персонажа (чуть выше его ног) строго вниз
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
             Vector3 rayStart = transform.position + Vector3.up * 0.2f;
-            // Длина луча: 0.2f (высота старта) + 0.2f (запас вниз) = 0.4f
+            // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ: 0.2f (пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ) + 0.2f (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ) = 0.4f
             float rayDistance = 0.4f;
 
-            // Если луч наткнулся на любой коллайдер, значит земля под нами есть!
+            // пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ!
             if (Physics.Raycast(rayStart, Vector3.down, rayDistance))
             {
                 isGrounded = true;
@@ -143,10 +156,10 @@ public class PlayerController : MonoBehaviour
         IsRunning = Input.GetKey(KeyCode.LeftShift) && moveDirection.magnitude > 0.1f;
         float currentSpeed = IsRunning ? runSpeed : walkSpeed;
 
-        // --- ЛОГИКА ПОВОРОТА ПЕРСОНАЖА ---
+        // --- пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ ---
         if (faceCameraDirection && cameraTransform != null)
         {
-            // Персонаж всегда плавно поворачивается лицом в сторону направления камеры
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
             Vector3 cameraForwardFlat = cameraTransform.forward;
             cameraForwardFlat.y = 0f;
             cameraForwardFlat.Normalize();
@@ -163,7 +176,7 @@ public class PlayerController : MonoBehaviour
         }
         else if (moveDirection.magnitude > 0.1f)
         {
-            // Старый вариант (поворот по направлению бега), если faceCameraDirection выключен
+            // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ), пїЅпїЅпїЅпїЅ faceCameraDirection пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
             transform.rotation = Quaternion.Slerp(
                 transform.rotation,
@@ -195,23 +208,23 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateAnimationData()
     {
-        // Если персонаж реально движется в физическом мире
+        // пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ
         if (controller.velocity.magnitude > 0.1f)
         {
-            // Получаем чистый ввод игрока
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
             float rawX = Input.GetAxis("Horizontal");
             float rawY = Input.GetAxis("Vertical");
 
-            // Рассчитываем множитель: 1.0 для бега на Shift, 0.5 для обычной ходьбы
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ: 1.0 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ Shift, 0.5 пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
             float speedModifier = IsRunning ? 1.0f : 0.5f;
 
-            // Применяем плавное изменение, чтобы анимации не переключались мгновенно и дергано
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             InputX = Mathf.MoveTowards(InputX, rawX * speedModifier, Time.deltaTime * 8f);
             InputY = Mathf.MoveTowards(InputY, rawY * speedModifier, Time.deltaTime * 8f);
         }
         else
         {
-            // Если персонаж остановился, плавно возвращаем маркер анимации в центр (Idle)
+            // пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ (Idle)
             InputX = Mathf.MoveTowards(InputX, 0f, Time.deltaTime * 8f);
             InputY = Mathf.MoveTowards(InputY, 0f, Time.deltaTime * 8f);
         }

@@ -61,6 +61,18 @@ namespace Muryotaisu
         {
             if (!controller.enabled) return;
 
+            // Пока открыт сундук, движение и прыжок заблокированы.
+            if (Apocrife.Inventory.ChestUI.AnyOpen)
+            {
+                inputDirection = Vector3.zero;
+                if (animator != null)
+                {
+                    animator.SetBool("walkFlag", false);
+                    animator.SetBool("runFlag", false);
+                }
+                return;
+            }
+
             HandleInput();
             HandleStamina();
             HandleAnimations();

@@ -131,7 +131,7 @@ namespace Apocrife.Dev
             panelRect.anchorMin = new Vector2(0.5f, 0.5f);
             panelRect.anchorMax = new Vector2(0.5f, 0.5f);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
-            panelRect.sizeDelta = new Vector2(420f, 680f);
+            panelRect.sizeDelta = new Vector2(460f, 840f);
             panelRect.anchoredPosition = Vector2.zero;
 
             Image panelImage = _panel.AddComponent<Image>();
@@ -162,7 +162,7 @@ namespace Apocrife.Dev
             listRect.anchorMax = new Vector2(0f, 1f);
             listRect.pivot = new Vector2(0f, 1f);
             listRect.anchoredPosition = new Vector2(20f, -134f);
-            listRect.sizeDelta = new Vector2(380f, 540f);
+            listRect.sizeDelta = new Vector2(420f, 690f);
 
             VerticalLayoutGroup layout = list.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 6f;
@@ -181,6 +181,8 @@ namespace Apocrife.Dev
             AddButton(list.transform, "Очистить инвентарь", ClearInventory);
             AddButton(list.transform, "Телепорт к машине", TeleportToCar);
             AddButton(list.transform, "Телепорт к верстаку", TeleportToWorkbench);
+            AddButton(list.transform, "Телепорт в данж", TeleportToDungeon);
+            AddButton(list.transform, "Телепорт в Game2", TeleportToGame2);
             AddButton(list.transform, "Открыть верстак", OpenCraftingWindow);
             AddButton(list.transform, "Сбросить уровень верстака", ResetWorkbenchLevel);
             AddButton(list.transform, "Руки: камера / в руке", ToggleHandViewMode);
@@ -417,6 +419,43 @@ namespace Apocrife.Dev
             player.rotation = Quaternion.LookRotation(car.position - target);
 
             Log("Телепорт к машине: " + car.name);
+        }
+
+        private void TeleportToDungeon()
+        {
+            const string sceneName = "Dungeon";
+            if (!IsSceneInBuild(sceneName))
+            {
+                Log("Сцена Dungeon не добавлена в Build Settings");
+                return;
+            }
+
+            Close();
+            SceneManager.LoadScene(sceneName);
+        }
+
+        private void TeleportToGame2()
+        {
+            const string sceneName = "Game2";
+            if (!IsSceneInBuild(sceneName))
+            {
+                Log("Сцена Game2 не добавлена в Build Settings");
+                return;
+            }
+
+            Close();
+            SceneManager.LoadScene(sceneName);
+        }
+
+        private static bool IsSceneInBuild(string sceneName)
+        {
+            for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+            {
+                string path = SceneUtility.GetScenePathByBuildIndex(i);
+                if (System.IO.Path.GetFileNameWithoutExtension(path) == sceneName)
+                    return true;
+            }
+            return false;
         }
 
         private void LogPlayerPosition()
