@@ -77,6 +77,12 @@ namespace Apocrife.Interaction
 
         public override bool Interact()
         {
+            if (OnlineSession.IsOnline)
+            {
+                OnlineWorldSync.RequestTorchToggle(this);
+                return true;
+            }
+
             isLit = !isLit;
             ApplyState();
             return true;

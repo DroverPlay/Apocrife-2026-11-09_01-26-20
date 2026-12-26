@@ -25,6 +25,16 @@ namespace Apocrife.Crafting
         /// <summary>Списанное сырьё - вернётся при отмене.</summary>
         public readonly List<ItemRequirement> reserved = new List<ItemRequirement>();
 
+        /// <summary>Владелец задания в онлайне (ActorNumber игрока; 0 - локальное/офлайн).</summary>
+        public int ownerActor;
+
+        /// <summary>Сетевой идентификатор задания (для синхронизации очереди).</summary>
+        public int jobId;
+
+        /// <summary>Сцена и путь станции (для сетевой синхронизации очереди).</summary>
+        public string stationScene = string.Empty;
+        public string stationPath = string.Empty;
+
         public CraftJob(CraftRecipe target, CraftingStation at)
         {
             recipe = target;

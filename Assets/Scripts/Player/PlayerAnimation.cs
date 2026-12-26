@@ -3,6 +3,11 @@ using UnityEngine;
 [RequireComponent(typeof(Animator))]
 public class PlayerAnimationController : MonoBehaviour
 {
+    private static readonly int VelocityXHash = Animator.StringToHash("VelocityX");
+    private static readonly int VelocityYHash = Animator.StringToHash("VelocityY");
+    private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
+    private static readonly int JumpHash = Animator.StringToHash("Jump");
+
     private Animator animator;
     private PlayerController playerController;
 
@@ -19,30 +24,28 @@ public class PlayerAnimationController : MonoBehaviour
 
     private void UpdateAnimator()
     {
-        // �������� ���������� ��� ������ ������ 2D Blend Tree
-        animator.SetFloat("VelocityX", playerController.InputX);
-        animator.SetFloat("VelocityY", playerController.InputY);
+        if (animator == null || playerController == null) return;
 
-        // �������� ��������� ����� � ������� ������
-        animator.SetBool("IsGrounded", playerController.IsGrounded);
+        // Скорость для 2D Blend Tree
+        animator.SetFloat(VelocityXHash, playerController.InputX);
+        animator.SetFloat(VelocityYHash, playerController.InputY);
 
-        if (playerController.JumpTriggered)
+        bool grounded = playerController.IsGrounded;
+        animator.SetBool(IsGroundedHash, grounded);
+
+        bool jumpedThisFrame = playerController.JumpTriggered;
+
+        if (jumpedThisFrame)
         {
-            animator.SetTrigger("Jump");
+            if (grounded)
+                animator.SetTrigger(JumpHash);
             playerController.ResetJumpTrigger();
         }
+
+        // Когда персонаж стоит на земле, «зависший» триггер Jump не должен
+        // срабатывать повторно (иначе прыжок зацикливается на склонах/камнях).
+        // Но не сбрасываем триггер в том же кадре, когда он только что поставлен.
+        if (grounded && !jumpedThisFrame)
+            animator.ResetTrigger(JumpHash);
     }
-
-    //private void UpdateAnimator()
-    //{
-    //    animator.SetFloat("Speed", playerController.CurrentSpeed);
-    //    animator.SetBool("IsGrounded", playerController.IsGrounded);
-    //    animator.SetBool("IsRunning", playerController.IsRunning);
-
-    //    if (playerController.JumpTriggered)
-    //    {
-    //        animator.SetTrigger("Jump");
-    //        playerController.ResetJumpTrigger();
-    //    }
-    //}
 }

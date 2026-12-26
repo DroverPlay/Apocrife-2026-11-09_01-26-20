@@ -18,10 +18,27 @@ public class PlayerHeadLook : MonoBehaviour
 
     private void Start()
     {
-        if (Camera.main != null)
+        RefreshCamera();
+    }
+
+    // Перечитать камеру своего персонажа (не Camera.main: в сцене может быть чужая камера).
+    public void RefreshCamera()
+    {
+        Muryotaisu.CameraController camCtrl = GetComponentInChildren<Muryotaisu.CameraController>(true);
+        if (camCtrl != null)
         {
-            cameraTransform = Camera.main.transform;
+            cameraTransform = camCtrl.transform;
+            return;
         }
+
+        Camera ownCamera = GetComponentInChildren<Camera>(true);
+        if (ownCamera != null)
+        {
+            cameraTransform = ownCamera.transform;
+            return;
+        }
+
+        cameraTransform = Camera.main != null ? Camera.main.transform : null;
     }
 
     // Специальный метод Unity для работы с IK аниматора

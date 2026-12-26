@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Apocrife.Interaction;
 
 namespace DungeonKit
 {
@@ -55,6 +56,10 @@ namespace DungeonKit
         [Tooltip("X входной клетки в нижнем ряду; -1 = центр ширины")]
         public int entranceX = -1;
 
+        [Header("Головоломки и финальная комната")]
+        [Tooltip("Генерировать печати, комнату рычагов и финальную комнату с алтарём")]
+        public bool generatePuzzlesAndFinalRoom = false;
+
         private System.Random rng;
         private bool[,] floorMask;
         private int[,] roomMask;
@@ -77,7 +82,16 @@ namespace DungeonKit
 
         private void Start()
         {
-            if (buildOnStart) Build();
+            if (!buildOnStart) return;
+            DungeonRunState.Ensure().BeginDungeonBuild(this);
+        }
+
+        /// <summary>Собрать данж с фиксированным (общим сетевым) сидом.</summary>
+        public void BuildWithSeed(int fixedSeed)
+        {
+            useRandomSeed = false;
+            seed = fixedSeed;
+            Build();
         }
 
         [ContextMenu("Build Dungeon")]
@@ -119,11 +133,15 @@ namespace DungeonKit
             PlaceWallsAndDoors();
             PlaceColumns();
             PlaceCeilings();
+            if (generatePuzzlesAndFinalRoom) PlacePuzzlesAndFinalRoom();
             PlaceChests();
             PlaceTorches();
             PlaceProps();
 
             Debug.Log(string.Format("[DungeonKit] Данж {0}x{1}, комнат: {2}, сид: {3}", width, height, rooms.Count, actualSeed));
+
+            // В онлайне применяем к сгенерированным объектам сохранённое состояние сцены.
+            OnlineWorldSync.NotifySceneBuilt(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
         }
 
         [ContextMenu("Clear Dungeon")]
@@ -457,6 +475,197 @@ namespace DungeonKit
                     Vector3 pos = CellCenter(x, z) + new Vector3(0f, wallHeight, 0f);
                     Spawn(DungeonCategory.Ceiling, pos, Quaternion.identity);
                 }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Головоломки и финальная комната
+        // ------------------------------------------------------------------
+
+        private int[,] BuildFloorDistances(int startX, int startZ)
+        {
+            int[,] dist = new int[width, height];
+            for (int x = 0; x < width; x++)
+                for (int z = 0; z < height; z++)
+                    dist[x, z] = -1;
+
+            if (!InBounds(startX, startZ) || !floorMask[startX, startZ]) return dist;
+
+            var queue = new Queue<Vector2Int>();
+            dist[startX, startZ] = 0;
+            queue.Enqueue(new Vector2Int(startX, startZ));
+
+            while (queue.Count > 0)
+            {
+                Vector2Int c = queue.Dequeue();
+                for (int k = 0; k < 4; k++)
+                {
+                    int nx = c.x + Dirs[k].x;
+                    int nz = c.y + Dirs[k].y;
+                    if (!InBounds(nx, nz) || !floorMask[nx, nz]) continue;
+                    if (dist[nx, nz] >= 0) continue;
+                    dist[nx, nz] = dist[c.x, c.y] + 1;
+                    queue.Enqueue(new Vector2Int(nx, nz));
+                }
+            }
+            return dist;
+        }
+
+        private bool TryTakeRoomCell(RectInt room, out Vector3 pos)
+        {
+            pos = Vector3.zero;
+            for (int ix = room.x; ix < room.x + room.width; ix++)
+            {
+                for (int iz = room.y; iz < room.y + room.height; iz++)
+                {
+                    if (!InBounds(ix, iz)) continue;
+                    if (!floorMask[ix, iz] || occupiedMask[ix, iz]) continue;
+                    occupiedMask[ix, iz] = true;
+                    pos = CellCenter(ix, iz);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private int PickPuzzleRoom(List<int> candidates, int excludeA, int excludeB, int excludeC)
+        {
+            var pool = new List<int>();
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                int r = candidates[i];
+                if (r == excludeA || r == excludeB || r == excludeC) continue;
+                pool.Add(r);
+            }
+            if (pool.Count == 0)
+            {
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    int r = candidates[i];
+                    if (r == excludeA || r == excludeC) continue;
+                    pool.Add(r);
+                }
+            }
+            if (pool.Count == 0) return candidates[0];
+            return pool[rng.Next(pool.Count)];
+        }
+
+        private GameObject InstantiateResource(string resourcePath, string name, Vector3 pos, Quaternion rot)
+        {
+            GameObject prefab = Resources.Load<GameObject>(resourcePath);
+            if (prefab == null)
+            {
+                Debug.LogWarning("[DungeonKit] Не найден префаб Resources/" + resourcePath);
+                return null;
+            }
+
+            GameObject go = Instantiate(prefab, generatedRoot, false);
+            go.name = name;
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            go.transform.localScale = Vector3.one;
+            return go;
+        }
+
+        private void PlacePuzzlesAndFinalRoom()
+        {
+            if (rooms == null || rooms.Count == 0) return;
+            if (generatedRoot == null) return;
+
+            int ex = GetEntranceCellX();
+            int sx = ex;
+            int sz = 0;
+            if (!InBounds(sx, sz) || !floorMask[sx, sz])
+            {
+                Vector2Int c0 = RoomCenter(rooms[0]);
+                sx = c0.x;
+                sz = c0.y;
+            }
+
+            int[,] dist = BuildFloorDistances(sx, sz);
+            int finalRoom = 0;
+            int bestDist = -1;
+            for (int r = 0; r < rooms.Count; r++)
+            {
+                Vector2Int c = RoomCenter(rooms[r]);
+                int d = InBounds(c.x, c.y) ? dist[c.x, c.y] : -1;
+                if (d > bestDist)
+                {
+                    bestDist = d;
+                    finalRoom = r;
+                }
+            }
+
+            // Финальная комната и алтарь.
+            Vector2Int fc = RoomCenter(rooms[finalRoom]);
+            Vector3 altarPos = CellCenter(fc.x, fc.y);
+            if (InBounds(fc.x, fc.y)) occupiedMask[fc.x, fc.y] = true;
+            InstantiateResource("Dungeon/FinalAltar", "FinalAltar", altarPos, Quaternion.identity);
+
+            var candidates = new List<int>();
+            for (int r = 0; r < rooms.Count; r++)
+                if (r != finalRoom) candidates.Add(r);
+            if (candidates.Count == 0) candidates.Add(finalRoom);
+            for (int i = candidates.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                int tmp = candidates[i];
+                candidates[i] = candidates[j];
+                candidates[j] = tmp;
+            }
+
+            int leverRoom = candidates[0];
+            int[] order = DungeonRunState.GetLeverOrder(actualSeed);
+
+            GameObject seqGo = new GameObject("Puzzle_LeverRoom");
+            seqGo.transform.SetParent(generatedRoot, false);
+            DungeonPuzzleSequence sequence = seqGo.AddComponent<DungeonPuzzleSequence>();
+            var levers = new List<DungeonPuzzleLever>();
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 pos;
+                if (!TryTakeRoomCell(rooms[leverRoom], out pos)) break;
+                GameObject leverGo = InstantiateResource("Dungeon/PuzzleLever", "Puzzle_Lever_" + (i + 1),
+                    pos, Quaternion.identity);
+                if (leverGo == null) break;
+                DungeonPuzzleLever lever = leverGo.GetComponent<DungeonPuzzleLever>();
+                if (lever == null) continue;
+                lever.leverIndex = i + 1;
+                levers.Add(lever);
+            }
+
+            Vector3 cluePos;
+            if (!TryTakeRoomCell(rooms[leverRoom], out cluePos))
+            {
+                Vector2Int rc = RoomCenter(rooms[leverRoom]);
+                cluePos = CellCenter(rc.x, rc.y);
+            }
+            GameObject clueGo = InstantiateResource("Dungeon/PuzzleClue", "Puzzle_Clue", cluePos, Quaternion.identity);
+            if (clueGo != null)
+            {
+                DungeonPuzzleClue clue = clueGo.GetComponent<DungeonPuzzleClue>();
+                if (clue != null) clue.SetOrder(order);
+            }
+
+            sequence.Configure(levers.ToArray(), order);
+
+            // Две печати в случайных не-финальных комнатах.
+            int sealRoom0 = PickPuzzleRoom(candidates, leverRoom, finalRoom, -1);
+            int sealRoom1 = PickPuzzleRoom(candidates, leverRoom, finalRoom, sealRoom0);
+            for (int i = 0; i < 2; i++)
+            {
+                int roomIndex = i == 0 ? sealRoom0 : sealRoom1;
+                Vector3 pos;
+                if (!TryTakeRoomCell(rooms[roomIndex], out pos))
+                {
+                    Vector2Int rc = RoomCenter(rooms[roomIndex]);
+                    pos = CellCenter(rc.x, rc.y);
+                }
+
+                GameObject sealGo = InstantiateResource("Dungeon/PuzzleSeal", "Puzzle_Seal_" + i, pos, Quaternion.identity);
+                if (sealGo == null) continue;
+                DungeonPuzzleSeal seal = sealGo.GetComponent<DungeonPuzzleSeal>();
+                if (seal != null) seal.sealIndex = i;
             }
         }
 

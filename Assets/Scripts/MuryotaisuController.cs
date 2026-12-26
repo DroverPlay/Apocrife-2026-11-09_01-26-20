@@ -61,8 +61,8 @@ namespace Muryotaisu
         {
             if (!controller.enabled) return;
 
-            // Пока открыт сундук, движение и прыжок заблокированы.
-            if (Apocrife.Inventory.ChestUI.AnyOpen)
+            // Пока открыт сундук или финальное окно, движение и прыжок заблокированы.
+            if (Apocrife.Inventory.ChestUI.AnyOpen || Apocrife.Interaction.DungeonExitUI.AnyOpen)
             {
                 inputDirection = Vector3.zero;
                 if (animator != null)

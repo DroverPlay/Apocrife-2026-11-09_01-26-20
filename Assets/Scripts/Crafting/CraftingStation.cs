@@ -23,6 +23,9 @@ namespace Apocrife.Crafting
         [Tooltip("Смещение точки взаимодействия относительно объекта")]
         public Vector3 interactionOffset = Vector3.zero;
 
+        [Tooltip("Высота точки прицеливания над основанием станции (чтобы луч не упирался в пол)")]
+        public float focusHeight = 0.6f;
+
         [Header("Уровень верстака")]
         [Tooltip("Уровень станции: 1 - очередь крафта 1, 2 - очередь 2, 3 - очередь 3")]
         public int level = 1;
@@ -62,6 +65,20 @@ namespace Apocrife.Crafting
             level = Mathf.Clamp(value, 1, 3);
             SaveLevel();
 
+            if (LevelChanged != null) LevelChanged(this);
+
+            if (OnlineSession.IsOnline)
+                OnlineWorldSync.PublishState(gameObject.scene.name,
+                    OnlineWorldSync.BuildObjectPath(transform), "stationlevel", level.ToString());
+        }
+
+        /// <summary>Применить уровень станции, полученный с другого клиента (без сохранения и рассылки).</summary>
+        public void SetLevelRemote(int value)
+        {
+            value = Mathf.Clamp(value, 1, 3);
+            if (level == value) return;
+
+            level = value;
             if (LevelChanged != null) LevelChanged(this);
         }
 
@@ -109,7 +126,7 @@ namespace Apocrife.Crafting
 
         public Vector3 InteractionPoint => transform.position + interactionOffset;
 
-        public override Vector3 FocusPoint => InteractionPoint;
+        public override Vector3 FocusPoint => InteractionPoint + Vector3.up * focusHeight;
 
         /// <summary>Ближайшая станция к точке, если она в пределах дистанции.</summary>
         public static CraftingStation FindNearest(Vector3 position, float maxDistance)

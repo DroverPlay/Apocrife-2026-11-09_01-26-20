@@ -15,6 +15,15 @@ namespace Apocrife.Core
         /// <summary>Позиция персонажа (контроллер, а не служебный объект инвентаря).</summary>
         public static Transform Find()
         {
+            // В онлайне в сцене есть несколько персонажей (свой и чужие).
+            // Наводиться и взаимодействовать нужно всегда от СВОЕГО персонажа,
+            // иначе второй игрок может взаимодействовать только рядом с хостом.
+            if (OnlineSession.IsOnline)
+            {
+                NetworkedPlayer local = OnlineSession.LocalPlayer;
+                if (local != null) return local.transform;
+            }
+
             if (_cached != null && _cached.gameObject.activeInHierarchy) return _cached;
 
             Transform found = FindInternal();

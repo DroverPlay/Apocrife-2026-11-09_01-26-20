@@ -476,6 +476,8 @@ namespace Apocrife.CarAssembly
             }
 
             manager.RefreshUI();
+            if (OnlineSession.IsOnline)
+                OnlineWorldSync.PublishCarParts(manager);
             return true;
         }
 

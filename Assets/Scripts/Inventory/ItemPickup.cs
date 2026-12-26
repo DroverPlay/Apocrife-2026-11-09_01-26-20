@@ -14,6 +14,9 @@ namespace Apocrife.Inventory
         public ItemDefinition definition;
         public int amount = 1;
 
+        [Tooltip("Сетевой id предмета, выброшенного/созданного во время игры (пусто у предметов из сцены)")]
+        public string networkId = "";
+
         [Tooltip("Визуальный индикатор подсветки (объект с рендерером)")]
         public GameObject highlight;
 
@@ -42,6 +45,14 @@ namespace Apocrife.Inventory
 
                 Collider col = go.GetComponent<Collider>();
                 if (col != null) col.isTrigger = true;
+            }
+
+            // Если у префаба нет коллайдера, луч взаимодействия его не найдёт —
+            // добавляем триггер, чтобы выброшенный предмет гарантированно подбирался.
+            if (go.GetComponentInChildren<Collider>() == null)
+            {
+                BoxCollider box = go.AddComponent<BoxCollider>();
+                box.isTrigger = true;
             }
 
             ItemPickup pickup = go.GetComponent<ItemPickup>();
@@ -88,6 +99,9 @@ namespace Apocrife.Inventory
         /// <summary>Подбор по клавише.</summary>
         public override bool Interact()
         {
+            if (OnlineSession.IsOnline)
+                return OnlineWorldSync.RequestPickup(this);
+
             return Collect();
         }
 

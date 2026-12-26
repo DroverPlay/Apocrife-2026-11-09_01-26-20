@@ -84,6 +84,12 @@ namespace Apocrife.Interaction
 
             if (blockDuringAnimation && IsAnimating) return false;
 
+            if (OnlineSession.IsOnline)
+            {
+                OnlineWorldSync.RequestDoorToggle(this);
+                return true;
+            }
+
             isOpen = !isOpen;
             return true;
         }

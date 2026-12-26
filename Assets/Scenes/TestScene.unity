@@ -3581,6 +3581,9 @@ MonoBehaviour:
   torchesPerRoom: 2
   propsPerRoom: {x: 3, y: 5}
   generatedRoot: {fileID: 133800271}
+  buildOnStart: 0
+  connectStartRoom: 0
+  entranceX: -1
 --- !u!4 &225620131
 Transform:
   m_ObjectHideFlags: 0
@@ -17436,6 +17439,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1940000001, guid: e1447063a0473534796f4b97f4e0829b, type: 3}
+      propertyPath: sceneViewId
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 671913905127824971, guid: e1447063a0473534796f4b97f4e0829b, type: 3}
       propertyPath: m_LocalScale.x
       value: 1
@@ -19769,6 +19776,9 @@ MonoBehaviour:
   openDuration: 0.4
   isOpen: 0
   blockDuringAnimation: 1
+  lootTableOverride: {fileID: 0}
+  generateLootOnStart: 1
+  logLootRoll: 0
 --- !u!65 &1236139597
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -20358,6 +20368,9 @@ MonoBehaviour:
   openDuration: 0.4
   isOpen: 0
   blockDuringAnimation: 1
+  lootTableOverride: {fileID: 0}
+  generateLootOnStart: 1
+  logLootRoll: 0
 --- !u!65 &1277048509
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -28008,6 +28021,9 @@ MonoBehaviour:
   openDuration: 0.4
   isOpen: 0
   blockDuringAnimation: 1
+  lootTableOverride: {fileID: 0}
+  generateLootOnStart: 1
+  logLootRoll: 0
 --- !u!65 &1649530736
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -28086,6 +28102,9 @@ MonoBehaviour:
   openDuration: 0.4
   isOpen: 0
   blockDuringAnimation: 1
+  lootTableOverride: {fileID: 0}
+  generateLootOnStart: 1
+  logLootRoll: 0
 --- !u!65 &1673371556
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -102,6 +102,53 @@ public static class GameSaveSystem
         }
     }
 
+    public static int FindFirstEmptySlot()
+    {
+        for (int i = 1; i <= SlotCount; i++)
+        {
+            if (!HasSlot(i)) return i;
+        }
+        return 0;
+    }
+
+    /// <summary>Создать слот для нового персонажа (внешность из CreateCharacter) перед онлайн-игрой.</summary>
+    public static bool CreateCharacterSlot(int slot, List<AppearancePrefEntry> appearance)
+    {
+        if (!IsValidSlot(slot) || HasSlot(slot)) return false;
+
+        return WriteCharacterSlot(slot, appearance);
+    }
+
+    /// <summary>Перезаписать слот новым персонажем (когда все 4 слота заняты и игрок выбрал замену).</summary>
+    public static bool ReplaceCharacterSlot(int slot, List<AppearancePrefEntry> appearance)
+    {
+        if (!IsValidSlot(slot)) return false;
+
+        return WriteCharacterSlot(slot, appearance);
+    }
+
+    private static bool WriteCharacterSlot(int slot, List<AppearancePrefEntry> appearance)
+    {
+        try
+        {
+            SaveData data = new SaveData();
+            data.version = SaveVersion;
+            data.savedAtUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
+            data.sceneName = "CreateCharacter";
+            data.appearance = appearance != null
+                ? new List<AppearancePrefEntry>(appearance)
+                : new List<AppearancePrefEntry>();
+
+            File.WriteAllText(SlotPath(slot), JsonUtility.ToJson(data, true));
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[Save] Не удалось создать слот персонажа: " + e.Message);
+            return false;
+        }
+    }
+
     /// <summary>Короткая подпись слота для панели выбора.</summary>
     public static string GetSlotSummary(int slot)
     {
@@ -251,6 +298,9 @@ public static class GameSaveSystem
 
     private static Transform FindPlayerTransform()
     {
+        if (OnlineSession.IsOnline && OnlineSession.LocalPlayer != null)
+            return OnlineSession.LocalPlayer.transform;
+
         if (PersistentObject.Instance != null) return PersistentObject.Instance.transform;
 
         try

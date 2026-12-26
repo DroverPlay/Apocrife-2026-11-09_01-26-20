@@ -25,6 +25,14 @@ public class WRXSceneTravel : MonoBehaviour
         // ESC-меню останавливает время и гасит управление - возвращаем как было
         Time.timeScale = 1f;
 
+        // Онлайн: переход индивидуальный — остальные игроки остаются в своей сцене.
+        if (OnlineSession.IsOnline)
+        {
+            OnlineSession.SetLocalInputEnabled(true);
+            OnlineWorldSync.RequestSceneChange(scene, string.Empty);
+            return;
+        }
+
         var cam = FindObjectOfType<Muryotaisu.CameraController>();
         if (cam != null) cam.enabled = true;
 

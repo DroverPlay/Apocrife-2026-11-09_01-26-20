@@ -39,6 +39,7 @@ public class PlayerController : MonoBehaviour
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
+        FindCamera();
     }
 
     private void OnDisable()
@@ -58,14 +59,35 @@ public class PlayerController : MonoBehaviour
 
     private void FindCamera()
     {
-        if (useCameraRelative && Camera.main != null)
-        {
-            cameraTransform = Camera.main.transform;
-        }
-        else
+        if (!useCameraRelative)
         {
             cameraTransform = null;
+            return;
         }
+
+        // Берём камеру СВОЕГО персонажа (дочерний объект Camera), а не Camera.main:
+        // в сцене может быть чужая или сценовая MainCamera.
+        Muryotaisu.CameraController camCtrl = GetComponentInChildren<Muryotaisu.CameraController>(true);
+        if (camCtrl != null)
+        {
+            cameraTransform = camCtrl.transform;
+            return;
+        }
+
+        Camera ownCamera = GetComponentInChildren<Camera>(true);
+        if (ownCamera != null)
+        {
+            cameraTransform = ownCamera.transform;
+            return;
+        }
+
+        cameraTransform = Camera.main != null ? Camera.main.transform : null;
+    }
+
+    /// <summary>Перечитать камеру персонажа (например, после включения камеры/игрока).</summary>
+    public void RefreshCamera()
+    {
+        FindCamera();
     }
 
     private void Update()
@@ -79,8 +101,8 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        // Пока открыт сундук, движение и прыжок заблокированы.
-        if (Apocrife.Inventory.ChestUI.AnyOpen)
+        // Пока открыт сундук или финальное окно, движение и прыжок заблокированы.
+        if (Apocrife.Inventory.ChestUI.AnyOpen || Apocrife.Interaction.DungeonExitUI.AnyOpen)
         {
             isGrounded = controller.isGrounded;
             IsGrounded = isGrounded;

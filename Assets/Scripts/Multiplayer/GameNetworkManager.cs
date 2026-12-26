@@ -1,16 +1,33 @@
+using System;
 using Photon.Pun;
 using Photon.Realtime;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>
+/// РњРµРЅРµРґР¶РµСЂ РѕРЅР»Р°Р№РЅ-РїРѕРґРєР»СЋС‡РµРЅРёСЏ Рё РєРѕРјРЅР°С‚ PUN2 (Р¶РёРІС‘С‚ DontDestroyOnLoad).
+/// РЎРѕР·РґР°РЅРёРµ/РІС…РѕРґ РІ РєРѕРјРЅР°С‚Сѓ РїРѕ РєРѕРґСѓ, РіРѕС‚РѕРІРЅРѕСЃС‚СЊ РёРіСЂРѕРєРѕРІ, СЃС‚Р°СЂС‚ РёРіСЂС‹ С…РѕСЃС‚РѕРј,
+/// Р·Р°РєСЂС‹С‚РёРµ СЃРµСЃСЃРёРё РїСЂРё РІС‹С…РѕРґРµ С…РѕСЃС‚Р°.
+/// </summary>
 public class GameNetworkManager : MonoBehaviourPunCallbacks
 {
-    [Header("Настройки")]
     public string menuSceneName = "MainMenu";
     public bool showDebugMessages = true;
 
+    private enum PendingAction { None, CreateRoom, JoinRoom }
+
     private static GameNetworkManager instance;
-    private bool isReturningToMenu = false;
+    private static string _status = string.Empty;
+    private static event Action _stateChanged;
+
+    private PendingAction _pending = PendingAction.None;
+    private string _pendingCode = string.Empty;
+    private bool _pendingContinueWorld;
+
+    private bool _leaving;
+    private bool _quitAfterLeave;
+    private string _leaveMessage = string.Empty;
+    private bool _ignoreNextDisconnect;
 
     public static GameNetworkManager Instance
     {
@@ -29,7 +46,38 @@ public class GameNetworkManager : MonoBehaviourPunCallbacks
         }
     }
 
-    void Awake()
+    public static string Status
+    {
+        get { return _status; }
+    }
+
+    public static void Subscribe(Action handler)
+    {
+        _stateChanged += handler;
+    }
+
+    public static void Unsubscribe(Action handler)
+    {
+        _stateChanged -= handler;
+    }
+
+    public static void SetStatus(string text)
+    {
+        _status = text ?? string.Empty;
+        Action h = _stateChanged;
+        if (h != null) h();
+    }
+
+    public static string GenerateRoomCode()
+    {
+        const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        System.Random rnd = new System.Random();
+        char[] code = new char[5];
+        for (int i = 0; i < code.Length; i++) code[i] = chars[rnd.Next(chars.Length)];
+        return new string(code);
+    }
+
+    private void Awake()
     {
         if (instance == null)
         {
@@ -42,159 +90,369 @@ public class GameNetworkManager : MonoBehaviourPunCallbacks
             return;
         }
 
-        // Всегда разблокируем курсор при создании
+        // РЈ РєР°Р¶РґРѕРіРѕ РёРіСЂРѕРєР° СЃРІРѕСЏ Р»РѕРєР°С†РёСЏ: СЃС†РµРЅС‹ Р·Р°РіСЂСѓР¶Р°СЋС‚СЃСЏ РёРЅРґРёРІРёРґСѓР°Р»СЊРЅРѕ,
+        // РіР»РѕР±Р°Р»СЊРЅР°СЏ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ СЃС†РµРЅ РєРѕРјРЅР°С‚С‹ РЅРµ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ.
+        PhotonNetwork.AutomaticallySyncScene = false;
         UnlockCursor();
     }
 
-    void Update()
+    // ---------------------------------------------------------------
+    // РџРѕРґРєР»СЋС‡РµРЅРёРµ Рё РєРѕРјРЅР°С‚С‹
+    // ---------------------------------------------------------------
+
+    public void CreateRoom(string nick, string code, bool continueWorld)
     {
-        // Периодическая проверка соединения
-        if (!PhotonNetwork.IsConnected && !isReturningToMenu && SceneManager.GetActiveScene().name != menuSceneName)
+        if (PhotonNetwork.InRoom) return;
+        if (string.IsNullOrWhiteSpace(nick)) { SetStatus("Р’РІРµРґРёС‚Рµ РЅРёРє."); return; }
+        if (string.IsNullOrWhiteSpace(code)) { SetStatus("Р’РІРµРґРёС‚Рµ РєРѕРґ РєРѕРјРЅР°С‚С‹."); return; }
+
+        nick = nick.Trim();
+        code = code.Trim().ToUpperInvariant();
+
+        OnlineSession.Nickname = nick;
+        OnlineSession.HostWantsSavedWorld = continueWorld;
+        PhotonNetwork.NickName = nick;
+
+        _pendingCode = code;
+        _pendingContinueWorld = continueWorld;
+        _pending = PendingAction.CreateRoom;
+
+        if (PhotonNetwork.IsConnectedAndReady && !PhotonNetwork.InRoom)
         {
-            Debug.LogWarning("Соединение потеряно в Update!");
-            ReturnToMenu("Потеряно соединение с сервером");
+            DoCreateRoom();
+            return;
         }
 
-        // Разблокируем курсор в меню при нажатии Escape
-        if (SceneManager.GetActiveScene().name == menuSceneName && Input.GetKeyDown(KeyCode.Escape))
+        SetStatus("РџРѕРґРєР»СЋС‡РµРЅРёРµ Рє СЃРµСЂРІРµСЂСѓ...");
+        if (!PhotonNetwork.IsConnected) PhotonNetwork.ConnectUsingSettings();
+    }
+
+    public void JoinRoom(string nick, string code)
+    {
+        if (PhotonNetwork.InRoom) return;
+        if (string.IsNullOrWhiteSpace(nick)) { SetStatus("Р’РІРµРґРёС‚Рµ РЅРёРє."); return; }
+        if (string.IsNullOrWhiteSpace(code)) { SetStatus("Р’РІРµРґРёС‚Рµ РєРѕРґ РєРѕРјРЅР°С‚С‹."); return; }
+
+        nick = nick.Trim();
+        code = code.Trim().ToUpperInvariant();
+
+        OnlineSession.Nickname = nick;
+        PhotonNetwork.NickName = nick;
+
+        _pendingCode = code;
+        _pendingContinueWorld = false;
+        _pending = PendingAction.JoinRoom;
+
+        if (PhotonNetwork.IsConnectedAndReady && !PhotonNetwork.InRoom)
         {
-            UnlockCursor();
+            DoJoinRoom();
+            return;
         }
 
-        // Автоматически блокируем курсор в игровой сцене через 0.5 секунды после загрузки
-        if (SceneManager.GetActiveScene().name != menuSceneName && Time.timeSinceLevelLoad < 1f)
+        SetStatus("РџРѕРґРєР»СЋС‡РµРЅРёРµ Рє СЃРµСЂРІРµСЂСѓ...");
+        if (!PhotonNetwork.IsConnected) PhotonNetwork.ConnectUsingSettings();
+    }
+
+    private void DoCreateRoom()
+    {
+        SetStatus("РЎРѕР·РґР°РЅРёРµ РєРѕРјРЅР°С‚С‹...");
+
+        RoomOptions options = new RoomOptions
         {
-            if (Time.timeSinceLevelLoad > 0.5f && Cursor.lockState != CursorLockMode.Locked)
-            {
-                LockCursor();
-            }
+            MaxPlayers = (byte)OnlineSession.MaxPlayers,
+            IsVisible = false,
+            IsOpen = true
+        };
+
+        PhotonNetwork.CreateRoom(_pendingCode, options, TypedLobby.Default);
+    }
+
+    private void DoJoinRoom()
+    {
+        SetStatus("Р’С…РѕРґ РІ РєРѕРјРЅР°С‚Сѓ " + _pendingCode + "...");
+        PhotonNetwork.JoinRoom(_pendingCode);
+    }
+
+    public override void OnConnectedToMaster()
+    {
+        if (showDebugMessages) Debug.Log("[Online] РџРѕРґРєР»СЋС‡РµРЅРёРµ Рє СЃРµСЂРІРµСЂСѓ Photon СѓСЃС‚Р°РЅРѕРІР»РµРЅРѕ.");
+
+        if (_pending == PendingAction.CreateRoom) { DoCreateRoom(); return; }
+        if (_pending == PendingAction.JoinRoom) { DoJoinRoom(); return; }
+    }
+
+    public override void OnCreateRoomFailed(short returnCode, string message)
+    {
+        _pending = PendingAction.None;
+        SetStatus("РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕР·РґР°С‚СЊ РєРѕРјРЅР°С‚Сѓ: " + message);
+    }
+
+    public override void OnJoinRoomFailed(short returnCode, string message)
+    {
+        _pending = PendingAction.None;
+        SetStatus(returnCode == ErrorCode.GameDoesNotExist
+            ? "РљРѕРјРЅР°С‚Р° РЅРµ РЅР°Р№РґРµРЅР°."
+            : "РќРµ СѓРґР°Р»РѕСЃСЊ РІРѕР№С‚Рё: " + message);
+    }
+
+    public override void OnJoinedRoom()
+    {
+        _pending = PendingAction.None;
+
+        ExitGames.Client.Photon.Hashtable props = new ExitGames.Client.Photon.Hashtable();
+        props[OnlineSession.PropNick] = OnlineSession.Nickname;
+        props[OnlineSession.PropReady] = false;
+        props[OnlineSession.PropSlot] = OnlineSession.SelectedSlot;
+        props[OnlineSession.PropAppearance] =
+            OnlineSession.SerializeAppearance(OnlineSession.SelectedCharacterAppearance);
+        props[OnlineSession.PropScene] = SceneManager.GetActiveScene().name;
+        PhotonNetwork.LocalPlayer.SetCustomProperties(props);
+
+        SetStatus("РљРѕРјРЅР°С‚Р° " + PhotonNetwork.CurrentRoom.Name + ". РћР¶РёРґР°РЅРёРµ РёРіСЂРѕРєРѕРІ...");
+    }
+
+    public override void OnPlayerEnteredRoom(Player newPlayer)
+    {
+        if (OnlineWorldSync.Instance != null)
+            OnlineWorldSync.Instance.HandlePlayerJoined(newPlayer);
+
+        if (showDebugMessages) Debug.Log("[Online] РРіСЂРѕРє РІРѕС€С‘Р»: " + OnlineSession.GetNick(newPlayer));
+    }
+
+    public override void OnPlayerPropertiesUpdate(Player targetPlayer, ExitGames.Client.Photon.Hashtable changedProps)
+    {
+        if (changedProps == null) return;
+
+        if (changedProps.ContainsKey(OnlineSession.PropScene) && OnlineWorldSync.Instance != null)
+            OnlineWorldSync.Instance.RefreshRemoteSceneVisibility();
+    }
+
+    public override void OnPlayerLeftRoom(Player otherPlayer)
+    {
+        if (OnlineWorldSync.Instance != null)
+            OnlineWorldSync.Instance.HandlePlayerLeft(otherPlayer);
+
+        if (showDebugMessages) Debug.Log("[Online] РРіСЂРѕРє РІС‹С€РµР»: " + OnlineSession.GetNick(otherPlayer));
+    }
+
+    public override void OnMasterClientSwitched(Player newMasterClient)
+    {
+        if (_leaving || !PhotonNetwork.InRoom) return;
+
+        // РҐРѕСЃС‚ РїРѕРєРёРЅСѓР» РёРіСЂСѓ вЂ” СЃРµСЃСЃРёСЏ Р·Р°РєСЂС‹РІР°РµС‚СЃСЏ РґР»СЏ РІСЃРµС….
+        LeaveRoomToMenu("РҐРѕСЃС‚ РїРѕРєРёРЅСѓР» РёРіСЂСѓ.");
+    }
+
+    public override void OnLeftRoom()
+    {
+        if (!_leaving) return;
+
+        _leaving = false;
+
+        bool quit = _quitAfterLeave;
+        _quitAfterLeave = false;
+        string message = _leaveMessage;
+        _leaveMessage = string.Empty;
+
+        _ignoreNextDisconnect = true;
+        if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect();
+
+        OnlineDataChannel.ResetPending();
+        OnlineWorldSync.CleanupOnlineObjects();
+        OnlineSession.LocalPlayer = null;
+
+        if (quit)
+        {
+            QuitNow();
+            return;
         }
+
+        OnlineSession.PendingHostMessage = message;
+        OnlineSession.OpenOnlineMenuOnSceneLoad = !string.IsNullOrEmpty(message);
+        SetStatus(string.Empty);
+        SceneManager.LoadScene(menuSceneName);
     }
 
     public override void OnDisconnected(DisconnectCause cause)
     {
-        if (showDebugMessages)
-            Debug.Log($"OnDisconnected вызван: {cause}");
+        if (showDebugMessages) Debug.Log("[Online] OnDisconnected: " + cause);
 
-        if (!isReturningToMenu)
+        if (_ignoreNextDisconnect)
         {
-            ReturnToMenu($"Отключено: {GetDisconnectMessage(cause)}");
+            _ignoreNextDisconnect = false;
+            return;
+        }
+
+        if (_leaving) return;
+
+        if (SceneManager.GetActiveScene().name != menuSceneName)
+        {
+            OnlineSession.LocalPlayer = null;
+            OnlineWorldSync.CleanupOnlineObjects();
+            OnlineSession.PendingHostMessage = "РЎРѕРµРґРёРЅРµРЅРёРµ РїРѕС‚РµСЂСЏРЅРѕ: " + cause;
+            OnlineSession.OpenOnlineMenuOnSceneLoad = true;
+            SceneManager.LoadScene(menuSceneName);
+        }
+        else
+        {
+            SetStatus("РќРµС‚ СЃРѕРµРґРёРЅРµРЅРёСЏ СЃ СЃРµСЂРІРµСЂРѕРј: " + cause);
         }
     }
 
-    private string GetDisconnectMessage(DisconnectCause cause)
+    // ---------------------------------------------------------------
+    // Р›РѕР±Р±Рё: РіРѕС‚РѕРІРЅРѕСЃС‚СЊ Рё СЃС‚Р°СЂС‚
+    // ---------------------------------------------------------------
+
+    public void ToggleReady()
     {
-        switch (cause)
+        if (!PhotonNetwork.InRoom || PhotonNetwork.LocalPlayer == null) return;
+
+        bool current = false;
+        object v;
+        if (PhotonNetwork.LocalPlayer.CustomProperties != null &&
+            PhotonNetwork.LocalPlayer.CustomProperties.TryGetValue(OnlineSession.PropReady, out v) &&
+            v is bool)
         {
-            case DisconnectCause.ClientTimeout:
-                return "Таймаут соединения клиента";
-            case DisconnectCause.ServerTimeout:
-                return "Таймаут соединения сервера";
-            case DisconnectCause.Exception:
-                return "Ошибка сети";
-            case DisconnectCause.DisconnectByServerLogic:
-                return "Сервер отключил соединение";
-            case DisconnectCause.MaxCcuReached:
-                return "Сервер переполнен";
-            default:
-                return "Соединение разорвано";
+            current = (bool)v;
         }
+
+        ExitGames.Client.Photon.Hashtable props = new ExitGames.Client.Photon.Hashtable();
+        props[OnlineSession.PropReady] = !current;
+        PhotonNetwork.LocalPlayer.SetCustomProperties(props);
+    }
+
+    public bool AllPlayersReady()
+    {
+        if (!PhotonNetwork.InRoom) return false;
+
+        Player[] players = PhotonNetwork.PlayerList;
+        for (int i = 0; i < players.Length; i++)
+        {
+            Player p = players[i];
+            if (p == null) continue;
+            if (p.IsMasterClient) continue; // С…РѕСЃС‚ РјРѕР¶РµС‚ Р·Р°РїСѓСЃРєР°С‚СЊ РёРіСЂСѓ РІСЃРµРіРґР°
+
+            object v;
+            bool ready = p.CustomProperties != null &&
+                         p.CustomProperties.TryGetValue(OnlineSession.PropReady, out v) &&
+                         v is bool && (bool)v;
+            if (!ready) return false;
+        }
+
+        return true;
+    }
+
+    public void StartGame()
+    {
+        if (!PhotonNetwork.InRoom || !PhotonNetwork.IsMasterClient) return;
+
+        if (!AllPlayersReady())
+        {
+            SetStatus("РќРµ РІСЃРµ РёРіСЂРѕРєРё РіРѕС‚РѕРІС‹.");
+            return;
+        }
+
+        bool loadSavedWorld = OnlineSession.HostWantsSavedWorld &&
+                              OnlineWorldSave.HasWorld(OnlineSession.SelectedSlot);
+
+        OnlineWorldSync.HostStartGame(loadSavedWorld);
+    }
+
+    // ---------------------------------------------------------------
+    // Р’С‹С…РѕРґ РёР· РєРѕРјРЅР°С‚С‹ / Р·Р°РєСЂС‹С‚РёРµ СЃРµСЃСЃРёРё
+    // ---------------------------------------------------------------
+
+    public void LeaveRoomToMenu(string message)
+    {
+        if (!PhotonNetwork.InRoom)
+        {
+            SceneManager.LoadScene(menuSceneName);
+            return;
+        }
+
+        _leaving = true;
+        _quitAfterLeave = false;
+        _leaveMessage = message ?? string.Empty;
+        PhotonNetwork.LeaveRoom(false);
+    }
+
+    public void HostCloseSessionToMenu(string message)
+    {
+        if (PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient)
+            OnlineDataChannel.BroadcastOthers("session_close", message ?? "РҐРѕСЃС‚ РїРѕРєРёРЅСѓР» РёРіСЂСѓ.");
+
+        LeaveRoomToMenu(message ?? "РҐРѕСЃС‚ РїРѕРєРёРЅСѓР» РёРіСЂСѓ.");
+    }
+
+    public void HostCloseSessionAndQuit()
+    {
+        if (PhotonNetwork.InRoom && PhotonNetwork.IsMasterClient)
+            OnlineDataChannel.BroadcastOthers("session_close", "РҐРѕСЃС‚ РїРѕРєРёРЅСѓР» РёРіСЂСѓ.");
+
+        if (!PhotonNetwork.InRoom)
+        {
+            QuitNow();
+            return;
+        }
+
+        _leaving = true;
+        _quitAfterLeave = true;
+        _leaveMessage = string.Empty;
+        PhotonNetwork.LeaveRoom(false);
+    }
+
+    public void LeaveAndQuit()
+    {
+        if (!PhotonNetwork.InRoom)
+        {
+            QuitNow();
+            return;
+        }
+
+        _leaving = true;
+        _quitAfterLeave = true;
+        _leaveMessage = string.Empty;
+        PhotonNetwork.LeaveRoom(false);
+    }
+
+    public void OnRemoteSessionClose(string message)
+    {
+        if (_leaving) return;
+        LeaveRoomToMenu(string.IsNullOrEmpty(message) ? "РҐРѕСЃС‚ РїРѕРєРёРЅСѓР» РёРіСЂСѓ." : message);
     }
 
     public void ReturnToMenu(string reason = "")
     {
-        if (isReturningToMenu) return;
-
-        isReturningToMenu = true;
-
-        Debug.Log($"Возвращаемся в меню. Причина: {reason}");
-
-        // Разблокируем курсор ПЕРЕД загрузкой меню
-        UnlockCursor();
-
-        // Останавливаем всю сетевую активность
-        if (PhotonNetwork.IsConnected)
-        {
-            PhotonNetwork.Disconnect();
-        }
-
-        // Загружаем меню
-        PhotonNetwork.LoadLevel(menuSceneName);
-        //SceneManager.LoadScene(menuSceneName);
-
-        // Сбрасываем флаг после загрузки меню
-        Invoke("ResetReturnFlag", 2f);
+        LeaveRoomToMenu(reason);
     }
 
-    private void ResetReturnFlag()
+    public void DisconnectToMenu()
     {
-        isReturningToMenu = false;
+        LeaveRoomToMenu("Р’С‹С…РѕРґ РІ РјРµРЅСЋ");
     }
 
-    // Вызывается при загрузке любой сцены
-    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    private static void QuitNow()
     {
-        Debug.Log($"Загружена сцена: {scene.name}");
-
-        if (scene.name == menuSceneName)
-        {
-            // В меню - разблокируем курсор
-            UnlockCursor();
-            isReturningToMenu = false;
-        }
-        else
-        {
-            // В игровой сцене - блокируем курсор через небольшую задержку
-            Invoke("LockCursorDelayed", 0.5f);
-
-            // Проверяем соединение
-            if (!PhotonNetwork.IsConnected && scene.name != menuSceneName)
-            {
-                Debug.LogWarning("Загружена игровая сцена без соединения!");
-                ReturnToMenu("Нет соединения с сервером");
-            }
-        }
-    }
-    public void DisconnectToMenu(string reason = "Выход в меню")
-    {
-        if (isReturningToMenu) return;
-
-        Debug.Log($"Ручное отключение: {reason}");
-        ReturnToMenu(reason);
-    }
-    private void LockCursorDelayed()
-    {
-        LockCursor();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
-    // Методы для управления курсором
+    // ---------------------------------------------------------------
+    // РљСѓСЂСЃРѕСЂ
+    // ---------------------------------------------------------------
+
     public void LockCursor()
     {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
-        if (showDebugMessages) Debug.Log("Курсор заблокирован");
     }
 
     public void UnlockCursor()
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        if (showDebugMessages) Debug.Log("Курсор разблокирован");
-    }
-
-    void OnEnable()
-    {
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-
-    void OnDisable()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-    }
-
-    // Метод для кнопки "Выход в меню"
-    public void DisconnectToMenu()
-    {
-        ReturnToMenu("Выход в меню");
     }
 }

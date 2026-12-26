@@ -638,6 +638,10 @@ namespace Apocrife.Inventory
 
             // предмет из инвентаря убираем
             inv.TakeOne(slotIndex);
+
+            // Онлайн: размещённый верстак должен увидеть и второй игрок.
+            if (placed != null && OnlineSession.IsOnline)
+                OnlineWorldSync.PublishPlaceableSpawn(placed, stack.definition.SafeId, pos, rot);
         }
 
         public void HandleRightClick(InventorySlotView view)
@@ -843,7 +847,12 @@ namespace Apocrife.Inventory
             else
                 pos = transform.position + transform.forward * dropDistance;
 
-            ItemPickup.Spawn(def, amount, pos, Quaternion.identity);
+            ItemPickup pickup = ItemPickup.Spawn(def, amount, pos, Quaternion.identity);
+
+            // Онлайн: выброшенный предмет должен быть виден и второму игроку,
+            // а подбор — не конфликтовать с прежним предметом по тому же пути в сцене.
+            if (pickup != null)
+                OnlineWorldSync.PublishPickupSpawn(pickup, def, amount, pos, Quaternion.identity);
         }
     }
 }

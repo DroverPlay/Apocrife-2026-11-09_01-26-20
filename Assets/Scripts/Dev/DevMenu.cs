@@ -430,7 +430,15 @@ namespace Apocrife.Dev
                 return;
             }
 
+            if (SceneManager.GetActiveScene().name != "Dungeon")
+                Apocrife.Interaction.DungeonRunState.Instance.CaptureEntryPoint();
+
             Close();
+            if (OnlineSession.IsOnline)
+            {
+                OnlineWorldSync.RequestSceneChange(sceneName, string.Empty);
+                return;
+            }
             SceneManager.LoadScene(sceneName);
         }
 
@@ -444,6 +452,11 @@ namespace Apocrife.Dev
             }
 
             Close();
+            if (OnlineSession.IsOnline)
+            {
+                OnlineWorldSync.RequestSceneChange(sceneName, string.Empty);
+                return;
+            }
             SceneManager.LoadScene(sceneName);
         }
 

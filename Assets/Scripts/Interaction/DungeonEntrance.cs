@@ -38,6 +38,16 @@ namespace Apocrife.Interaction
             }
 
             _loading = true;
+
+            DungeonRunState.Instance.CaptureEntryPoint();
+
+            // Онлайн: каждый игрок входит в подземелье сам, остальные остаются в своей сцене.
+            if (OnlineSession.IsOnline)
+            {
+                OnlineWorldSync.RequestSceneChange(sceneName, string.Empty);
+                return true;
+            }
+
             SceneManager.LoadScene(sceneName);
             return true;
         }

@@ -24,7 +24,7 @@ public static class WRXSceneSetup
     const string LogFile = "Logs/WRXSceneSetup.log";
     const string CarSetupMarker = "Logs/WRXCarSetup.done";
     const string CarSetupVersion = "v14";
-    const string CharacterPrefab = "Assets/Prefab/UniversalCharacter.prefab";
+    const string CharacterPrefab = "Assets/Resources/UniversalCharacter.prefab";
     const string GameScene = "Assets/Scenes/Game.unity";
     const string TestScene = "Assets/Scenes/TestScene.unity";
     const string ButtonName = "GoToTestSceneButton";

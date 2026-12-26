@@ -31,6 +31,7 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private Button newGameButton;
     [SerializeField] private Button continueButton;
     [SerializeField] private Button settingsButton;
+    [SerializeField] private Button onlineButton;
 
     [Header("Ссылки")]
     [SerializeField] private ConnectToLobby connectToLobby;
@@ -45,6 +46,7 @@ public class MainMenuController : MonoBehaviour
 
     private SaveSlotPanel _saveSlotPanel;
     private GameObject _settingsPanel;
+    private OnlineMenuPanel _onlinePanel;
 
     private Slider _volumeSlider;
     private TMP_Text _volumeValueText;
@@ -62,6 +64,38 @@ public class MainMenuController : MonoBehaviour
         BuildPanels();
     }
 
+    private void Start()
+    {
+        // После создания нового персонажа через CreateCharacter возвращаемся в онлайн-меню.
+        if (OnlineSession.OpenOnlineMenuOnSceneLoad)
+        {
+            OnlineSession.OpenOnlineMenuOnSceneLoad = false;
+
+            if (_onlinePanel == null)
+            {
+                OnOnlineClicked();
+                return;
+            }
+
+            ShowPanel(_onlinePanel.gameObject);
+
+            if (OnlineSession.PendingCharacterCreate)
+            {
+                // Все слоты заняты — игрок выбирает слот, который заменит новый персонаж.
+                _onlinePanel.ShowCharacterSelectForReplace();
+            }
+            else if (OnlineSession.SelectedSlot > 0)
+            {
+                _onlinePanel.ShowCharacterSelect();
+                _onlinePanel.ShowOnlineMenu();
+            }
+            else
+            {
+                _onlinePanel.ShowCharacterSelect();
+            }
+        }
+    }
+
     // ---------------------------------------------------------------
     // Ссылки и подписка
     // ---------------------------------------------------------------
@@ -71,11 +105,13 @@ public class MainMenuController : MonoBehaviour
         if (newGameButton == null) newGameButton = FindButton("NewGameButton");
         if (continueButton == null) continueButton = FindButton("ContinueButton");
         if (settingsButton == null) settingsButton = FindButton("SettingsButton");
+        if (onlineButton == null) onlineButton = FindButton("OnlineButton");
         if (connectToLobby == null) connectToLobby = FindObjectOfType<ConnectToLobby>();
 
         RegisterMenuElement(newGameButton);
         RegisterMenuElement(continueButton);
         RegisterMenuElement(settingsButton);
+        RegisterMenuElement(onlineButton);
         RegisterMenuElement(FindButton("ExitGame"));
 
         Transform status = transform.Find("ConnectionStatus");
@@ -91,8 +127,9 @@ public class MainMenuController : MonoBehaviour
         if (newGameButton != null) newGameButton.onClick.AddListener(OnNewGameClicked);
         if (continueButton != null) continueButton.onClick.AddListener(OnContinueClicked);
         if (settingsButton != null) settingsButton.onClick.AddListener(OnSettingsClicked);
+        if (onlineButton != null) onlineButton.onClick.AddListener(OnOnlineClicked);
 
-        if (newGameButton == null || continueButton == null || settingsButton == null)
+        if (newGameButton == null || continueButton == null || settingsButton == null || onlineButton == null)
             Debug.LogError("[MainMenuController] Не все кнопки главного меню найдены на Canvas.");
     }
 
@@ -143,6 +180,108 @@ public class MainMenuController : MonoBehaviour
     {
         if (_starting) return;
         ShowPanel(_settingsPanel);
+    }
+
+    // ---------------------------------------------------------------
+    // Онлайн-игра (Photon PUN2)
+    // ---------------------------------------------------------------
+
+    public void OnOnlineClicked()
+    {
+        if (_starting) return;
+
+        if (OnlineSession.IsOnline)
+        {
+            ShowPanel(_onlinePanel != null ? _onlinePanel.gameObject : null);
+            if (_onlinePanel != null) _onlinePanel.ShowLobby();
+            return;
+        }
+
+        if (_onlinePanel == null)
+        {
+            ShowPanel(null);
+            return;
+        }
+
+        ShowPanel(_onlinePanel.gameObject);
+        _onlinePanel.ShowCharacterSelect();
+    }
+
+    private void OnOnlineCharacterChosen(int slot)
+    {
+        // Режим замены: игрок выбрал, в какой слот записать только что созданного персонажа.
+        if (OnlineSession.PendingCharacterCreate)
+        {
+            if (!GameSaveSystem.ReplaceCharacterSlot(slot, OnlineSession.PendingCharacterAppearance))
+            {
+                if (_onlinePanel != null) _onlinePanel.SetStatus("Не удалось сохранить персонажа в слот " + slot);
+                return;
+            }
+
+            OnlineSession.ClearPendingCharacterCreation();
+            OnlineSession.SelectCharacter(slot);
+            if (_onlinePanel != null) _onlinePanel.ShowOnlineMenu();
+            return;
+        }
+
+        if (!GameSaveSystem.HasSlot(slot))
+        {
+            if (_onlinePanel != null) _onlinePanel.SetStatus("Слот пуст.");
+            return;
+        }
+
+        OnlineSession.SelectCharacter(slot);
+        if (_onlinePanel != null) _onlinePanel.ShowOnlineMenu();
+    }
+
+    private void OnOnlineCreateNew()
+    {
+        OnlineSession.ClearPendingCharacterCreation();
+        OnlineSession.CreatingNewCharacter = true;
+        SceneManager.LoadScene(CreateCharacterScene);
+    }
+
+    private void OnOnlineBackRequested()
+    {
+        if (_onlinePanel != null && _onlinePanel.ReplaceMode)
+        {
+            OnlineSession.ClearPendingCharacterCreation();
+            _onlinePanel.ShowCharacterSelect();
+            return;
+        }
+
+        if (_onlinePanel != null && _onlinePanel.Mode == OnlineMenuPanel.PanelMode.OnlineMenu)
+        {
+            _onlinePanel.ShowCharacterSelect();
+            return;
+        }
+
+        ClosePanels();
+    }
+
+    private void OnOnlineCreateRoom(string nick, string code, bool continueWorld)
+    {
+        GameNetworkManager.Instance.CreateRoom(nick, code, continueWorld);
+    }
+
+    private void OnOnlineJoinRoom(string nick, string code)
+    {
+        GameNetworkManager.Instance.JoinRoom(nick, code);
+    }
+
+    private void OnOnlineReady()
+    {
+        GameNetworkManager.Instance.ToggleReady();
+    }
+
+    private void OnOnlineStart()
+    {
+        GameNetworkManager.Instance.StartGame();
+    }
+
+    private void OnOnlineLeaveRoom()
+    {
+        GameNetworkManager.Instance.LeaveRoomToMenu(string.Empty);
     }
 
     private void OnPanelBackClicked()
@@ -207,6 +346,14 @@ public class MainMenuController : MonoBehaviour
         if (_settingsPanel != null)
             _settingsPanel.SetActive(panel == _settingsPanel);
 
+        if (_onlinePanel != null)
+        {
+            if (panel == _onlinePanel.gameObject)
+                _onlinePanel.gameObject.SetActive(true);
+            else
+                _onlinePanel.Hide();
+        }
+
         if (panel == _settingsPanel)
             RefreshSettingsPanel();
     }
@@ -215,6 +362,7 @@ public class MainMenuController : MonoBehaviour
     {
         if (_saveSlotPanel != null) _saveSlotPanel.Hide();
         if (_settingsPanel != null) _settingsPanel.SetActive(false);
+        if (_onlinePanel != null) _onlinePanel.Hide();
         SetMenuVisible(true);
     }
 
@@ -358,6 +506,17 @@ public class MainMenuController : MonoBehaviour
         _saveSlotPanel.SlotClicked += OnSaveSlotChosen;
         _saveSlotPanel.BackClicked += OnPanelBackClicked;
         _saveSlotPanel.Hide();
+
+        _onlinePanel = OnlineMenuPanel.Create(transform, font);
+        _onlinePanel.CharacterChosen += OnOnlineCharacterChosen;
+        _onlinePanel.CreateNewRequested += OnOnlineCreateNew;
+        _onlinePanel.BackRequested += OnOnlineBackRequested;
+        _onlinePanel.CreateRoomRequested += OnOnlineCreateRoom;
+        _onlinePanel.JoinRoomRequested += OnOnlineJoinRoom;
+        _onlinePanel.ReadyToggled += OnOnlineReady;
+        _onlinePanel.StartRequested += OnOnlineStart;
+        _onlinePanel.LeaveRoomRequested += OnOnlineLeaveRoom;
+        _onlinePanel.Hide();
 
         _settingsPanel = BuildSettingsPanel();
         if (_settingsPanel != null) _settingsPanel.SetActive(false);

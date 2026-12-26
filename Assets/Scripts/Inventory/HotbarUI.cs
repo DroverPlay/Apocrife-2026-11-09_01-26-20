@@ -95,7 +95,11 @@ namespace Apocrife.Inventory
         {
             GameObject canvasGo = new GameObject("HotbarCanvas",
                 typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvasGo.layer = LayerMask.NameToLayer("UI");
+            // Канвас должен переживать загрузку сцен вместе с HotbarUI (DontDestroyOnLoad).
+            // Иначе после перехода из MainMenu в игровую сцену он уничтожается и хотбар пропадает.
+            DontDestroyOnLoad(canvasGo);
+            int uiLayer = LayerMask.NameToLayer("UI");
+            if (uiLayer >= 0) canvasGo.layer = uiLayer;
 
             Canvas canvas = canvasGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;

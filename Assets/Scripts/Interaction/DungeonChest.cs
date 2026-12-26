@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Apocrife.Inventory;
@@ -45,6 +46,7 @@ namespace Apocrife.Interaction
         private float _t;
         private bool _initialized;
         private bool _lootGenerated;
+        private bool _suppressSync;
 
         public override Vector3 FocusPoint
         {
@@ -84,6 +86,25 @@ namespace Apocrife.Interaction
         private void Start()
         {
             EnsureInitialized();
+
+            if (OnlineSession.IsOnline && generateLootOnStart)
+            {
+                StartCoroutine(GenerateLootWhenSeedReadyOnline());
+                return;
+            }
+
+            EnsureLootGenerated();
+        }
+
+        // В онлайне лут должен совпадать у всех игроков: ждём общий сид сцены.
+        private IEnumerator GenerateLootWhenSeedReadyOnline()
+        {
+            string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            while (OnlineSession.IsOnline)
+            {
+                if (OnlineWorldSync.GetSceneSeed(scene) != 0) break;
+                yield return null;
+            }
             EnsureLootGenerated();
         }
 
@@ -105,16 +126,20 @@ namespace Apocrife.Interaction
 
             if (blockDuringAnimation && IsAnimating) return false;
 
-            if (!isOpen)
+            bool open = !isOpen;
+            isOpen = open;
+            if (open)
             {
-                isOpen = true;
                 ChestUI.Open(this);
             }
             else
             {
-                isOpen = false;
                 ChestUI.CloseIfCurrent(this);
             }
+
+            if (OnlineSession.IsOnline)
+                OnlineWorldSync.RequestChestOpen(this, open);
+
             return true;
         }
 
@@ -132,6 +157,76 @@ namespace Apocrife.Interaction
             isOpen = open;
             _t = open ? 1f : 0f;
             ApplyLidRotation();
+        }
+
+        /// <summary>Применить открытие/закрытие с другого клиента (без локального действия игрока).</summary>
+        public void ApplyRemoteOpen(bool open)
+        {
+            EnsureInitialized();
+            isOpen = open;
+            if (!open) ChestUI.CloseIfCurrent(this);
+        }
+
+        /// <summary>Сериализовать слоты сундука для сетевой синхронизации (индексы слотов сохраняются).</summary>
+        public string SerializeSlots()
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (i > 0) sb.Append(';');
+                ItemStack s = _slots[i];
+                if (s != null && !s.IsEmpty)
+                {
+                    sb.Append(s.definition.SafeId);
+                    sb.Append(':');
+                    sb.Append(s.count);
+                }
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Применить состояние слотов, полученное от другого игрока.</summary>
+        public void ApplyRemoteSlots(string data)
+        {
+            bool prevSuppress = _suppressSync;
+            _suppressSync = true;
+            try
+            {
+                _lootGenerated = true;
+                for (int i = 0; i < SlotCount; i++) _slots[i] = null;
+
+                if (!string.IsNullOrEmpty(data))
+                {
+                    string[] parts = data.Split(';');
+                    for (int i = 0; i < parts.Length && i < SlotCount; i++)
+                    {
+                        string part = parts[i];
+                        if (string.IsNullOrEmpty(part)) continue;
+
+                        int sep = part.LastIndexOf(':');
+                        if (sep <= 0) continue;
+
+                        string id = part.Substring(0, sep);
+                        int count;
+                        if (!int.TryParse(part.Substring(sep + 1), out count) || count <= 0) continue;
+
+                        ItemDefinition def = ItemRegistry.Get(id);
+                        if (def == null) continue;
+
+                        _slots[i] = new ItemStack(def, count);
+                    }
+                }
+            }
+            finally
+            {
+                _suppressSync = prevSuppress;
+            }
+        }
+
+        private void NotifySlotsChanged()
+        {
+            if (_suppressSync || !OnlineSession.IsOnline) return;
+            OnlineWorldSync.RequestChestSlots(this);
         }
 
         private void EnsureInitialized()
@@ -172,6 +267,20 @@ namespace Apocrife.Interaction
         {
             if (HasAnyItem()) return;
 
+            bool prevSuppress = _suppressSync;
+            _suppressSync = true;
+            try
+            {
+                GenerateLootCore();
+            }
+            finally
+            {
+                _suppressSync = prevSuppress;
+            }
+        }
+
+        private void GenerateLootCore()
+        {
             ChestLootTable table = lootTableOverride != null
                 ? lootTableOverride
                 : Resources.Load<ChestLootTable>("Dungeon/ChestLootTable");
@@ -181,8 +290,18 @@ namespace Apocrife.Interaction
                 return;
             }
 
-            System.Random rng = table.fixedSeed != 0
-                ? new System.Random(table.fixedSeed)
+            // В онлайне лут детерминирован: сид сцены + путь сундука дают одинаковый набор у всех.
+            int lootSeed = table.fixedSeed;
+            if (lootSeed == 0 && OnlineSession.IsOnline)
+            {
+                string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+                int sceneSeed = OnlineWorldSync.GetSceneSeed(scene);
+                if (sceneSeed != 0)
+                    lootSeed = OnlineWorldSync.MakeStableSeed(sceneSeed, OnlineWorldSync.BuildObjectPath(transform));
+            }
+
+            System.Random rng = lootSeed != 0
+                ? new System.Random(lootSeed)
                 : new System.Random();
             bool log = logLootRoll || table.logLoot;
 
@@ -306,6 +425,7 @@ namespace Apocrife.Interaction
                 remaining -= take;
             }
 
+            NotifySlotsChanged();
             return remaining;
         }
 
@@ -318,6 +438,7 @@ namespace Apocrife.Interaction
 
             ItemStack taken = new ItemStack(s.definition, s.count);
             _slots[index] = null;
+            NotifySlotsChanged();
             return taken;
         }
 
@@ -337,6 +458,7 @@ namespace Apocrife.Interaction
             {
                 int take = Mathf.Min(maxStack, count);
                 _slots[index] = new ItemStack(def, take);
+                NotifySlotsChanged();
                 return count - take;
             }
 
@@ -344,6 +466,7 @@ namespace Apocrife.Interaction
             {
                 int take = Mathf.Min(s.Space, count);
                 s.count += take;
+                NotifySlotsChanged();
                 return count - take;
             }
 
@@ -382,6 +505,8 @@ namespace Apocrife.Interaction
                 _slots[to] = src;
                 _slots[from] = dst;
             }
+
+            NotifySlotsChanged();
         }
     }
 }

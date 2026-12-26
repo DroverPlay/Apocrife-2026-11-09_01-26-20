@@ -90,6 +90,7 @@ namespace Apocrife.Interaction
         {
             if (InventoryUI.AnyOpen) return false;
             if (ChestUI.AnyOpen) return false;
+            if (DungeonExitUI.AnyOpen) return false;
             if (CraftingUI.AnyOpen) return false;
             if (Apocrife.Dev.DevMenu.AnyOpen) return false;
             if (ESCMenu.AnyOpen) return false;
@@ -329,11 +330,7 @@ namespace Apocrife.Interaction
             if (target != null) target.SetHighlighted(true);
 
             if (_ui == null)
-            {
-                GameObject go = new GameObject("InteractionUI");
-                UnityEngine.Object.DontDestroyOnLoad(go);
-                _ui = go.AddComponent<InteractionUI>();
-            }
+                _ui = InteractionUI.Ensure();
 
             _ui.SetVisible(true);
             _ui.SetTarget(target);

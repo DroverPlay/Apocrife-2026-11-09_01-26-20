@@ -5,6 +5,10 @@ public class CharacterSpawner : MonoBehaviour
 {
     private void Start()
     {
+        // В онлайне персонажа создаёт и настраивает NetworkedPlayer (PhotonNetwork.Instantiate),
+        // поэтому локальный спавнер не должен трогать сетевого персонажа.
+        if (OnlineSession.IsOnline) return;
+
         // Ищем нашего выжившего/созданного персонажа по синглтону кастомизатора
         if (UniversalCharacterMeshCustomizer.Instance != null)
         {

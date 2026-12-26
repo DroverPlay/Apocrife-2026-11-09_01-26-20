@@ -155,6 +155,25 @@ public class DungeonSpawnerExample : MonoBehaviour
 - **DevMenu (F11 → «Телепорт в данж»)**: закрывает меню и загружает сцену `Dungeon`; сцена добавлена в `EditorBuildSettings` (Build Settings). Повторное нажатие в самой `Dungeon` перезагружает сцену с новой генерацией.
 - Пересобрать комнату/спавнер/генератор: **DungeonKit → 5. Build Dungeon Start Room** (очищает сцену `Dungeon` и собирает всё заново). В `TestScene` поведение генератора не изменилось: новые флаги `buildOnStart`/`connectStartRoom` по умолчанию выключены.
 
+### 4.7. Головоломки, финальная комната, возврат и голосование (Photon PUN2)
+
+- **Головоломки** (`generatePuzzlesAndFinalRoom = true` у `DungeonGenerator` в сцене `Dungeon`):
+  - 2 печати `DungeonPuzzleSeal` (`Assets/Resources/Dungeon/PuzzleSeal.prefab`) в случайных не-финальных комнатах; зажигаются по `E`;
+  - комната рычагов: 3 рычага `DungeonPuzzleLever` (`PuzzleLever.prefab`) и подсказка порядка `DungeonPuzzleClue` (`PuzzleClue.prefab`); порядок — детерминированная перестановка из сида забега (`DungeonRunState.GetLeverOrder`); неверное нажатие сбрасывает прогресс, все 3 верных решают головоломку.
+  - Всего 3 цели (2 печати + рычаги); финальный алтарь активен при 3/3.
+- **Финальная комната**: выбирается самая дальняя от входа комната по BFS; в её центре ставится `FinalAltar` (`Assets/Resources/Dungeon/FinalAltar.prefab`, `DungeonFinalAltar`). По `E` при 3/3 открывается `DungeonExitUI` (управление камерой/движением/взаимодействием блокируется).
+- **Выбор в финале**:
+  - А — «Продолжить исследовать данж»: новый сид/состояние, перезагрузка `Dungeon`, персонаж в стартовой комнате; точка возврата в обычный мир сохраняется;
+  - Б — «Вернуться в обычный мир»: загрузка сцены, откуда вошёл игрок, и спавн в сохранённой точке перед входом.
+- **Онлайн (Photon PUN2, хост-авторитетно через `OnlineWorldSync` / `OnlineDataChannel`)**:
+  - общий данж на команду: общий сид и одинаковые комнаты/объекты; состояние забега (`runId|seed|solvedMask|leverProgress`) хранится хостом и рассылается через `dungeonrun` / `dungeon_event` / `dungeon_req`; новые `PhotonView`/RPC не добавляются;
+  - прогресс печатей/рычагов синхронизируется: клиент отправляет запрос хосту, хост проверяет и публикует состояние; при новом забеге хост очищает состояния сцены `Dungeon` (`state_clear`);
+  - финальный выбор — **общее голосование** игроков, находящихся в `Dungeon`; когда проголосовали все, при равенстве голосов визуально подсвечиваются варианты и случайно выбирается А или Б; результат синхронизируется; при А все переходят в новый общий забег, при Б каждый возвращается в свою точку входа (`OnlineWorldSync.RequestSceneChangeAt`);
+  - состояние забега хранится только в памяти сессии (на диск не сохраняется).
+- **Выход из стартовой комнаты**: в центре южной стены (напротив входа) — `DUN_Wall_Bars_V02` (`StartRoom/Walls/ExitBars`) с коллайдером и компонентом `DungeonReturnExit`; по `E` возвращает локального игрока в его точку входа (в онлайне — каждый в свою).
+- Точка возврата записывается перед входом в `Dungeon` в `DungeonEntrance.Interact()` и в `DevMenu.TeleportToDungeon()` (сцена, позиция, поворот персонажа).
+- Пересобрать префабы головоломок/алтаря: **DungeonKit → 6. Build Puzzle Prefabs**. `DungeonKit → 5. Build Dungeon Start Room` теперь также ставит `ExitBars` и включает `generatePuzzlesAndFinalRoom`.
+
 ## 5. Меню DungeonKit (Editor)
 
 - **DungeonKit → 1. Setup Project (Models, Prefabs, Catalog)** — заново импортирует модели,
@@ -167,8 +186,11 @@ public class DungeonSpawnerExample : MonoBehaviour
 - **DungeonKit → 3. Create Test Scene** — создаёт отдельную сцену
   `Assets/DungeonKit/Scenes/DungeonTest.unity` с камерой, светом и данжем. `TestScene` не трогает.
 - **DungeonKit → 5. Build Dungeon Start Room** — пересобирает сцену `Assets/Scenes/Dungeon.unity`:
-  стартовая комната 6×6 м с потолком, двумя факелами и дверью, `CharacterSpawner` в центре и
-  `DungeonGenerator` с автогенерацией входа.
+  стартовая комната 6×6 м с потолком, двумя факелами и дверью, `ExitBars` с `DungeonReturnExit`
+  на противоположной стене, `CharacterSpawner` в центре и `DungeonGenerator` с автогенерацией входа,
+  головоломками и финальной комнатой.
+- **DungeonKit → 6. Build Puzzle Prefabs** — пересоздаёт префабы `FinalAltar`, `PuzzleSeal`,
+  `PuzzleLever`, `PuzzleClue` в `Assets/Resources/Dungeon`.
 
 Для автоматизации из скриптов у `DungeonKit.EditorTools.DungeonKitEditor` есть флаг
 `SuppressDialogs = true`, отключающий модальные окна.
@@ -204,6 +226,7 @@ public class DungeonSpawnerExample : MonoBehaviour
 - Двери ставятся только в тупиковых клетках коридоров (у клетки коридора ≤ 2 соседа-пола), чтобы
   не плодить двери вдоль длинных стен комнат; при `doorChance < 1` часть входов остаётся открытой.
 - Сцена `Dungeon` не содержит собственных камеры и персонажа: она рассчитана на переход из `Game`/`TestScene` с постоянным персонажем (его камера и `CharacterController` переносятся через `DontDestroyOnLoad`). При прямом запуске `Dungeon` в Play Mode `CharacterSpawner` предупредит в лог, что персонаж не найден.
+- Состояние забега в данж (сид, решённые головоломки, голосование) синхронизируется между игроками в онлайн-сессии через `OnlineWorldSync`, но на диск не сохраняется; живой сетевой тест PUN2 с двумя клиентами не проводился (проверены компиляция, генерация и локальная логика состояния).
 - Навигация (NavMesh) не настраивается: добавьте NavMeshSurface/агента в своей сцене;
   коллайдеры уже размечены (стена с дверью проходима, окно — нет, полу-стена — препятствие).
 - При изменении размеров моделей в Blender обновите константы коллайдеров в `DungeonKitEditor.AddColliders`.

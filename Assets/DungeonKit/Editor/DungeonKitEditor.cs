@@ -154,6 +154,166 @@ namespace DungeonKit.EditorTools
             Debug.Log("[DungeonKit] Создана таблица дропа сундуков: " + ChestLootTablePath);
         }
 
+        [MenuItem("DungeonKit/6. Build Puzzle Prefabs")]
+        public static void BuildPuzzlePrefabs()
+        {
+            EnsureFolder("Assets/Resources");
+            EnsureFolder("Assets/Resources/Dungeon");
+
+            Material stone = AssetDatabase.LoadAssetAtPath<Material>(MaterialsDir + "/M_Stone.mat");
+            Material metal = AssetDatabase.LoadAssetAtPath<Material>(MaterialsDir + "/M_Metal.mat");
+            Material flameMat = AssetDatabase.LoadAssetAtPath<Material>(MaterialsDir + "/M_Flame.mat");
+            Material wood = AssetDatabase.LoadAssetAtPath<Material>(MaterialsDir + "/M_WoodDark.mat");
+            if (stone == null || metal == null || flameMat == null)
+            {
+                Debug.LogError("[DungeonKit] Не найдены материалы M_Stone/M_Metal/M_Flame. Выполните Setup Project.");
+                return;
+            }
+
+            BuildFinalAltarPrefab(stone, metal, flameMat);
+            BuildPuzzleSealPrefab(stone, metal, flameMat);
+            BuildPuzzleLeverPrefab(stone, metal);
+            BuildPuzzleCluePrefab(wood != null ? wood : stone);
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[DungeonKit] Префабы головоломок и алтаря сохранены в Assets/Resources/Dungeon");
+        }
+
+        private static GameObject CreatePuzzlePrimitive(string name, Transform parent, PrimitiveType type,
+            Vector3 localPos, Vector3 localScale, Material mat)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = localScale;
+            Collider col = go.GetComponent<Collider>();
+            if (col != null) UnityEngine.Object.DestroyImmediate(col);
+            Renderer rend = go.GetComponent<Renderer>();
+            if (rend != null && mat != null) rend.sharedMaterial = mat;
+            return go;
+        }
+
+        private static TMPro.TextMeshPro CreatePuzzleWorldText(string name, Transform parent, string text,
+            Vector3 localPos, float size, Vector2 sizeDelta)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(TMPro.TextMeshPro));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            TMPro.TextMeshPro tmp = go.GetComponent<TMPro.TextMeshPro>();
+            tmp.text = text;
+            tmp.fontSize = size;
+            tmp.alignment = TMPro.TextAlignmentOptions.Center;
+            tmp.color = Color.white;
+            tmp.enableWordWrapping = true;
+            if (TMPro.TMP_Settings.defaultFontAsset != null) tmp.font = TMPro.TMP_Settings.defaultFontAsset;
+            tmp.rectTransform.sizeDelta = sizeDelta;
+            return tmp;
+        }
+
+        private static Light CreatePuzzleLight(Transform parent, Vector3 localPos, float range, float intensity)
+        {
+            GameObject go = new GameObject("Light");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            Light l = go.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.range = range;
+            l.intensity = intensity;
+            l.color = new Color(1f, 0.62f, 0.25f, 1f);
+            l.shadows = LightShadows.None;
+            return l;
+        }
+
+        private static void BuildFinalAltarPrefab(Material stone, Material metal, Material flameMat)
+        {
+            GameObject root = new GameObject("FinalAltar");
+            BoxCollider col = root.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.75f, 0f);
+            col.size = new Vector3(1.3f, 1.5f, 1.3f);
+            var altar = root.AddComponent<Apocrife.Interaction.DungeonFinalAltar>();
+            altar.actionLabel = "завершить забег";
+            altar.interactKey = KeyCode.E;
+            altar.maxDistance = 4f;
+            altar.focusOffset = new Vector3(0f, 1.1f, 0f);
+
+            CreatePuzzlePrimitive("Base", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.45f, 0f), new Vector3(1.0f, 0.9f, 1.0f), stone);
+            CreatePuzzlePrimitive("Top", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.96f, 0f), new Vector3(1.2f, 0.12f, 1.2f), metal);
+            CreatePuzzlePrimitive("Orb", root.transform, PrimitiveType.Sphere, new Vector3(0f, 1.25f, 0f), new Vector3(0.35f, 0.35f, 0.35f), flameMat);
+            Light light = CreatePuzzleLight(root.transform, new Vector3(0f, 1.3f, 0f), 5f, 1.5f);
+            altar.altarLight = light;
+
+            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Resources/Dungeon/FinalAltar.prefab");
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        private static void BuildPuzzleSealPrefab(Material stone, Material metal, Material flameMat)
+        {
+            GameObject root = new GameObject("PuzzleSeal");
+            BoxCollider col = root.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.6f, 0f);
+            col.size = new Vector3(0.7f, 1.2f, 0.7f);
+            var seal = root.AddComponent<Apocrife.Interaction.DungeonPuzzleSeal>();
+            seal.actionLabel = "зажечь печать";
+            seal.interactKey = KeyCode.E;
+            seal.maxDistance = 3.5f;
+            seal.focusOffset = new Vector3(0f, 1.0f, 0f);
+
+            CreatePuzzlePrimitive("Base", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.4f, 0f), new Vector3(0.5f, 0.8f, 0.5f), stone);
+            CreatePuzzlePrimitive("Bowl", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.86f, 0f), new Vector3(0.4f, 0.12f, 0.4f), metal);
+            GameObject flame = CreatePuzzlePrimitive("Flame", root.transform, PrimitiveType.Sphere, new Vector3(0f, 1.05f, 0f), new Vector3(0.22f, 0.22f, 0.22f), flameMat);
+            Light light = CreatePuzzleLight(root.transform, new Vector3(0f, 1.1f, 0f), 4f, 1.8f);
+            flame.SetActive(false);
+            light.enabled = false;
+            seal.flame = flame;
+            seal.sealLight = light;
+
+            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Resources/Dungeon/PuzzleSeal.prefab");
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        private static void BuildPuzzleLeverPrefab(Material stone, Material metal)
+        {
+            GameObject root = new GameObject("PuzzleLever");
+            BoxCollider col = root.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.55f, 0f);
+            col.size = new Vector3(0.55f, 1.1f, 0.55f);
+            var lever = root.AddComponent<Apocrife.Interaction.DungeonPuzzleLever>();
+            lever.actionLabel = "нажать рычаг";
+            lever.interactKey = KeyCode.E;
+            lever.maxDistance = 3.2f;
+            lever.focusOffset = new Vector3(0f, 1.0f, 0f);
+
+            CreatePuzzlePrimitive("Base", root.transform, PrimitiveType.Cube, new Vector3(0f, 0.375f, 0f), new Vector3(0.45f, 0.75f, 0.45f), stone);
+            GameObject pivot = new GameObject("HandlePivot");
+            pivot.transform.SetParent(root.transform, false);
+            pivot.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            CreatePuzzlePrimitive("Handle", pivot.transform, PrimitiveType.Cube, new Vector3(0f, 0.25f, 0f), new Vector3(0.12f, 0.5f, 0.12f), metal);
+            lever.handle = pivot.transform;
+            lever.restAngle = -25f;
+            lever.pressedAngle = 25f;
+            CreatePuzzleWorldText("Label", root.transform, "1", new Vector3(0f, 1.4f, 0f), 4f, new Vector2(1.2f, 0.6f));
+
+            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Resources/Dungeon/PuzzleLever.prefab");
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        private static void BuildPuzzleCluePrefab(Material boardMat)
+        {
+            GameObject root = new GameObject("PuzzleClue");
+            var clue = root.AddComponent<Apocrife.Interaction.DungeonPuzzleClue>();
+            CreatePuzzlePrimitive("Board", root.transform, PrimitiveType.Cube, new Vector3(0f, 1.2f, 0f), new Vector3(1.5f, 0.85f, 0.1f), boardMat);
+            TMPro.TextMeshPro text = CreatePuzzleWorldText("Text", root.transform, "ПОРЯДОК: 1 · 2 · 3",
+                new Vector3(0f, 1.2f, -0.06f), 3.2f, new Vector2(1.45f, 0.75f));
+            clue.text = text;
+
+            PrefabUtility.SaveAsPrefabAsset(root, "Assets/Resources/Dungeon/PuzzleClue.prefab");
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
         [MenuItem("DungeonKit/2. Validate Kit")]
         public static void ValidateKitMenu()
         {
@@ -224,9 +384,10 @@ namespace DungeonKit.EditorTools
             GameObject doorLeafPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsDir + "/DUN_Door_Leaf_V01.prefab");
             GameObject ceilingPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsDir + "/DUN_Ceiling_V01.prefab");
             GameObject torchPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsDir + "/DUN_Torch_V01.prefab");
+            GameObject barsPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabsDir + "/DUN_Wall_Bars_V02.prefab");
 
             if (catalog == null || floorPrefab == null || wallPrefab == null || wallDoorPrefab == null ||
-                doorLeafPrefab == null || ceilingPrefab == null || torchPrefab == null)
+                doorLeafPrefab == null || ceilingPrefab == null || torchPrefab == null || barsPrefab == null)
             {
                 Debug.LogError("[DungeonKit] Не найдены каталог или префабы для стартовой комнаты. Выполните Setup Project.");
                 return;
@@ -270,8 +431,25 @@ namespace DungeonKit.EditorTools
                 else
                     PlaceDungeonPrefab(wallPrefab, wallsRoot, "Wall_North_" + ix, pn, Quaternion.identity);
 
-                PlaceDungeonPrefab(wallPrefab, wallsRoot, "Wall_South_" + ix,
-                    new Vector3(ix * cellSize, 0f, -half), Quaternion.identity);
+                if (ix == 0)
+                {
+                    GameObject exitBars = PlaceDungeonPrefab(barsPrefab, wallsRoot, "ExitBars",
+                        new Vector3(0f, 0f, -half), Quaternion.identity);
+                    if (exitBars != null)
+                    {
+                        var exit = exitBars.GetComponent<Apocrife.Interaction.DungeonReturnExit>();
+                        if (exit == null) exit = exitBars.AddComponent<Apocrife.Interaction.DungeonReturnExit>();
+                        exit.focusOffset = new Vector3(0f, 1.2f, 0f);
+                        exit.maxDistance = 3.2f;
+                        exit.interactKey = KeyCode.E;
+                        exit.actionLabel = "вернуться в обычный мир";
+                    }
+                }
+                else
+                {
+                    PlaceDungeonPrefab(wallPrefab, wallsRoot, "Wall_South_" + ix,
+                        new Vector3(ix * cellSize, 0f, -half), Quaternion.identity);
+                }
             }
 
             for (int iz = -1; iz <= 1; iz++)
@@ -322,6 +500,7 @@ namespace DungeonKit.EditorTools
             gen.buildOnStart = true;
             gen.connectStartRoom = true;
             gen.entranceX = gen.width / 2;
+            gen.generatePuzzlesAndFinalRoom = true;
             float rootX = -(gen.entranceX + 0.5f) * gen.cellSize;
             genGo.transform.position = new Vector3(rootX, 0f, half);
 

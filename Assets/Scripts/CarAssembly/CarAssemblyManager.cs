@@ -1287,6 +1287,94 @@ namespace Apocrife.CarAssembly
         ///    а не по индексу в массиве - порядок сокетов может измениться);
         ///  - номер текущего этапа.
         /// </summary>
+        /// <summary>Список установленных деталей (socketId) для сетевой синхронизации.</summary>
+        public string SerializeInstalledParts()
+        {
+            CollectSockets();
+            List<string> ids = new List<string>(_allSockets.Count);
+            for (int i = 0; i < _allSockets.Count; i++)
+            {
+                CarPartSocket s = _allSockets[i];
+                if (s == null || !s.isInstalled) continue;
+                if (string.IsNullOrEmpty(s.SocketId)) continue;
+                ids.Add(s.SocketId);
+            }
+            return string.Join(";", ids.ToArray());
+        }
+
+        /// <summary>Применить состояние сборки, полученное с другого клиента.</summary>
+        public void ApplyRemoteInstalledParts(string ids)
+        {
+            if (!IsActiveStation) return;
+            CollectSockets();
+
+            HashSet<string> wanted = new HashSet<string>();
+            if (!string.IsNullOrEmpty(ids))
+            {
+                string[] parts = ids.Split(';');
+                for (int i = 0; i < parts.Length; i++)
+                    if (!string.IsNullOrEmpty(parts[i])) wanted.Add(parts[i]);
+            }
+
+            bool wasCompleted = IsCompleted;
+
+            _suppressSocketNotifications = true;
+            try
+            {
+                for (int i = 0; i < _allSockets.Count; i++)
+                {
+                    CarPartSocket s = _allSockets[i];
+                    if (s == null) continue;
+
+                    bool shouldBeInstalled = wanted.Contains(s.SocketId);
+                    if (shouldBeInstalled && !s.isInstalled) s.RestoreInstalledState();
+                    else if (!shouldBeInstalled && s.isInstalled) s.Uninstall();
+                }
+
+                bool allInstalled = _allSockets.Count > 0;
+                for (int i = 0; i < _allSockets.Count; i++)
+                {
+                    if (_allSockets[i] == null) continue;
+                    if (!_allSockets[i].isInstalled) { allInstalled = false; break; }
+                }
+                IsCompleted = allInstalled;
+
+                if (Stages.Count > 0)
+                {
+                    int stage = Stages[Stages.Count - 1];
+                    for (int i = 0; i < Stages.Count; i++)
+                    {
+                        int si = Stages[i];
+                        bool complete = true;
+                        for (int k = 0; k < _allSockets.Count; k++)
+                        {
+                            CarPartSocket s = _allSockets[k];
+                            if (s == null || s.stageIndex != si) continue;
+                            if (!s.isInstalled) { complete = false; break; }
+                        }
+                        if (!complete) { stage = si; break; }
+                    }
+                    CurrentStage = stage;
+                }
+                RebuildCurrentStageSockets();
+            }
+            finally
+            {
+                _suppressSocketNotifications = false;
+            }
+
+            if (IsCompleted)
+            {
+                CompleteAssembly();
+            }
+            else
+            {
+                if (wasCompleted) ReturnToAssemblyStand();
+                ApplyStageVisuals();
+                RefreshUI();
+            }
+        }
+
         public void SaveToDisk()
         {
             if (!saveStateToDisk) return;

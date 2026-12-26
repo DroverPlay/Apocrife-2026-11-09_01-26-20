@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using Apocrife.Interaction;
+using Apocrife.CarAssembly;
 
 /// <summary>
 /// Посадка и высадка персонажа в машину.
@@ -42,6 +43,7 @@ public class WRXCarSeat : InteractionTarget
     /// <summary>Корень автомобиля.</summary>
     public Transform CurrentCar { get { return transform; } }
 
+    private CarAssemblyManager assemblyManager;
     private GameObject player;
     private CharacterController characterController;
     private Muryotaisu.MuryotaisuController muryotaisuController;
@@ -79,7 +81,31 @@ public class WRXCarSeat : InteractionTarget
 
     // ------------------------------------------------------------------ прицел
 
+    public override bool IsAvailable
+    {
+        get { return base.IsAvailable && (IsPlayerInside || IsCarReady()); }
+    }
+
     public override bool AlwaysAvailable => IsPlayerInside;
+
+    /// <summary>Автомобиль готов к поездке: сборка завершена (или станции сборки в сцене нет).</summary>
+    private bool IsCarReady()
+    {
+        CarAssemblyManager manager = ResolveAssemblyManager();
+        if (manager == null) return true;
+        return manager.IsCompleted;
+    }
+
+    private CarAssemblyManager ResolveAssemblyManager()
+    {
+        if (assemblyManager != null) return assemblyManager;
+
+        assemblyManager = GetComponentInParent<CarAssemblyManager>();
+        if (assemblyManager == null)
+            assemblyManager = CarAssemblyManager.FindPrimaryStation(gameObject.scene);
+
+        return assemblyManager;
+    }
 
     public override string Prompt
     {
@@ -101,6 +127,8 @@ public class WRXCarSeat : InteractionTarget
             return true;
         }
 
+        if (!IsCarReady()) return false;
+
         TryEnterVehicle();
         return IsPlayerInside;
     }
@@ -109,6 +137,7 @@ public class WRXCarSeat : InteractionTarget
     public void TryEnterVehicle()
     {
         if (IsPlayerInside) return;
+        if (!IsCarReady()) return;
         if (player == null)
         {
             ResolvePlayer();
@@ -159,6 +188,8 @@ public class WRXCarSeat : InteractionTarget
         if (carController != null) carController.SetInputEnabled(true);
         if (carCamera != null) carCamera.SetDriving(true);
 
+        if (OnlineSession.IsOnline) OnlineWorldSync.RegisterDrivenVehicle(transform);
+
         Debug.Log("[WRXSeat] персонаж сел в машину, камера переключена на машину");
     }
 
@@ -185,6 +216,8 @@ public class WRXCarSeat : InteractionTarget
 
         if (carController != null) carController.SetInputEnabled(false);
         if (carCamera != null) carCamera.SetDriving(false);
+
+        if (OnlineSession.IsOnline) OnlineWorldSync.UnregisterDrivenVehicle(transform);
 
         Debug.Log("[WRXSeat] персонаж вышел из машины, камера вернулась к персонажу");
     }

@@ -24,6 +24,13 @@ public class PersistentObject : MonoBehaviour
 
     private void Awake()
     {
+        if (OnlineSession.IsOnline)
+        {
+            // В онлайне персонажем управляет NetworkedPlayer (PhotonNetwork.Instantiate).
+            enabled = false;
+            return;
+        }
+
         Application.targetFrameRate = 60;
         // ����� ��������� ��������� ��������� ������: ����� ����� ��������
         // ��������� �� ��� ���� � ����� �������� �� � ������.

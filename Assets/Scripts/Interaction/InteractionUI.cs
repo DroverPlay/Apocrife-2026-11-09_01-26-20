@@ -39,9 +39,55 @@ namespace Apocrife.Interaction
         private TextMeshProUGUI _promptLabel;
         private Image[] _crosshairImages;
 
+        private static InteractionUI _instance;
+        private InteractionTarget _currentTarget;
+        private string _hintText = "";
+        private float _hintUntil;
+
         private void Awake()
         {
+            if (_instance != null && _instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+
+            _instance = this;
             Build();
+        }
+
+        private void OnDestroy()
+        {
+            if (_instance == this) _instance = null;
+        }
+
+        public static InteractionUI Ensure()
+        {
+            if (_instance != null) return _instance;
+
+            GameObject go = new GameObject("InteractionUI");
+            if (Application.isPlaying) DontDestroyOnLoad(go);
+            return go.AddComponent<InteractionUI>();
+        }
+
+        /// <summary>Показать временную надпись под прицелом (например, ошибка рычагов).</summary>
+        public static void ShowHint(string message, float duration)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+
+            InteractionUI ui = Ensure();
+            ui._hintText = message;
+            ui._hintUntil = Time.unscaledTime + Mathf.Max(0.01f, duration);
+            ui.RefreshPrompt();
+        }
+
+        private void Update()
+        {
+            if (!string.IsNullOrEmpty(_hintText) && Time.unscaledTime >= _hintUntil)
+            {
+                _hintText = "";
+                RefreshPrompt();
+            }
         }
 
         public void SetVisible(bool visible)
@@ -54,6 +100,8 @@ namespace Apocrife.Interaction
         {
             if (_crosshairImages == null) Build();
 
+            _currentTarget = target;
+
             Color color = target != null ? targetColor : idleColor;
 
             for (int i = 0; i < _crosshairImages.Length; i++)
@@ -61,13 +109,23 @@ namespace Apocrife.Interaction
                 if (_crosshairImages[i] != null) _crosshairImages[i].color = color;
             }
 
-            bool hasTarget = target != null;
+            RefreshPrompt();
+        }
 
-            if (_promptRoot != null) _promptRoot.gameObject.SetActive(hasTarget);
+        private void RefreshPrompt()
+        {
+            bool hasTarget = _currentTarget != null;
+            bool hintActive = !string.IsNullOrEmpty(_hintText) && Time.unscaledTime < _hintUntil;
+
+            string text = "";
+            if (hintActive) text = _hintText;
+            else if (hasTarget) text = _currentTarget.Prompt;
+
+            if (_promptRoot != null) _promptRoot.gameObject.SetActive(!string.IsNullOrEmpty(text));
 
             if (_promptLabel != null)
             {
-                _promptLabel.text = hasTarget ? target.Prompt : "";
+                _promptLabel.text = text;
             }
         }
 

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Photon.Pun;
 
 [System.Serializable]
 public class CharacterMeshSlot
@@ -12,9 +13,9 @@ public class CharacterMeshSlot
 
 public class UniversalCharacterMeshCustomizer : MonoBehaviour
 {
-    public GameObject _cust1; //первая часть кастомизации (основная)
-    public GameObject _cust2; //вторая часть кастомизации (допы)
-    // Синглтон для легкого доступа из других скриптов и сцен
+    public GameObject _cust1; //пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
+    public GameObject _cust2; //пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅ)
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ
     public static UniversalCharacterMeshCustomizer Instance { get; private set; }
 
     [Header("Gender Roots")]
@@ -42,10 +43,17 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
 
     private void Awake()
     {
-        // Настройка Синглтона, чтобы персонаж не уничтожался при переходе в игровой мир.
-        // Если персонаж уже существует (повторный вход в сцену создания персонажа),
-        // новый экземпляр вытесняет старый. Раньше новый экземпляр уничтожал сам себя -
-        // из-за этого игрок пропадал с экрана.
+        if (OnlineSession.IsOnline)
+        {
+            // пїЅпїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
+            if (Instance == null) Instance = this;
+            return;
+        }
+
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ.
+        // пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ),
+        // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ -
+        // пїЅпїЅ-пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
         if (Instance != null && Instance != this)
         {
             UniversalCharacterMeshCustomizer old = Instance;
@@ -67,9 +75,21 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
 
     private void Start()
     {
+        if (OnlineSession.IsOnline)
+        {
+            PhotonView pv = GetComponent<PhotonView>();
+            if (pv != null && !pv.IsMine)
+            {
+                // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ NetworkedPlayer пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ.
+                ApplyGender(currentGender);
+                ApplyAllCurrentMeshes();
+                return;
+            }
+        }
+
         if (autoLoadOnStart)
         {
-            LoadCharacter(); // Автоматически загружаем сохраненного персонажа при старте
+            LoadCharacter(); // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         }
         else
         {
@@ -92,56 +112,56 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
     //    if (Input.GetKeyDown(KeyCode.G)) Next(CharacterPartCategory.Head);
     //    if (Input.GetKeyDown(KeyCode.R)) Randomize();
 
-    //    // Быстрые клавиши для проверки сохранения/загрузки в редакторе
+    //    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
     //    if (Input.GetKeyDown(KeyCode.S)) SaveCharacter();
     //    if (Input.GetKeyDown(KeyCode.O)) LoadCharacter();
     //}
 
     // -------------------------
-    // СОХРАНЕНИЕ И ЗАГРУЗКА (PlayerPrefs)
+    // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (PlayerPrefs)
     // -------------------------
 
     public void SaveCharacter()
     {
-        // Сохраняем пол (0 - Male, 1 - Female)
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ (0 - Male, 1 - Female)
         PlayerPrefs.SetInt(saveKeyPrefix + "Gender", (int)currentGender);
 
-        // Сохраняем индексы мужских частей
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         for (int i = 0; i < maleParts.Length; i++)
         {
             PlayerPrefs.SetInt(saveKeyPrefix + "Male_" + maleParts[i].category.ToString(), maleParts[i].currentIndex);
         }
 
-        // Сохраняем индексы женских частей
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         for (int i = 0; i < femaleParts.Length; i++)
         {
             PlayerPrefs.SetInt(saveKeyPrefix + "Female_" + femaleParts[i].category.ToString(), femaleParts[i].currentIndex);
         }
 
-        // Сохраняем индексы унисекс частей
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         for (int i = 0; i < unisexParts.Length; i++)
         {
             PlayerPrefs.SetInt(saveKeyPrefix + "Unisex_" + unisexParts[i].category.ToString(), unisexParts[i].currentIndex);
         }
 
         PlayerPrefs.Save();
-        Debug.Log("Внешний вид персонажа успешно СОХРАНЕН!");
+        Debug.Log("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!");
     }
 
     public void LoadCharacter()
     {
-        // Если сохранений еще нет, оставляем дефолтные настройки
+        // пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         if (!PlayerPrefs.HasKey(saveKeyPrefix + "Gender"))
         {
-            Debug.Log("Сохранений персонажа не найдено. Загружены настройки по умолчанию.");
+            Debug.Log("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.");
             ApplyGender(currentGender);
             return;
         }
 
-        // Загружаем пол
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
         currentGender = (CharacterGender)PlayerPrefs.GetInt(saveKeyPrefix + "Gender");
 
-        // Загружаем индексы мужских частей
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         for (int i = 0; i < maleParts.Length; i++)
         {
             string key = saveKeyPrefix + "Male_" + maleParts[i].category.ToString();
@@ -149,7 +169,7 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
                 maleParts[i].currentIndex = PlayerPrefs.GetInt(key);
         }
 
-        // Загружаем индексы женских частей
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         for (int i = 0; i < femaleParts.Length; i++)
         {
             string key = saveKeyPrefix + "Female_" + femaleParts[i].category.ToString();
@@ -157,7 +177,7 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
                 femaleParts[i].currentIndex = PlayerPrefs.GetInt(key);
         }
 
-        // Загружаем индексы унисекс частей
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         for (int i = 0; i < unisexParts.Length; i++)
         {
             string key = saveKeyPrefix + "Unisex_" + unisexParts[i].category.ToString();
@@ -165,18 +185,18 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
                 unisexParts[i].currentIndex = PlayerPrefs.GetInt(key);
         }
 
-        // Применяем загруженные меши на персонажа
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
         ApplyGender(currentGender);
-        Debug.Log("Внешний вид персонажа успешно ЗАГРУЖЕН!");
+        Debug.Log("пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!");
     }
 
     // -------------------------
     // GENDER
     // -------------------------
 
-    // === Снимок внешности для системы слотов сохранения (GameSaveSystem) ===
+    // === пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (GameSaveSystem) ===
 
-    /// <summary>Собрать текущие значения внешности (те же ключи PlayerPrefs, что пишет SaveCharacter).</summary>
+    /// <summary>пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ PlayerPrefs, пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ SaveCharacter).</summary>
     public void CaptureAppearancePrefs(System.Collections.Generic.List<AppearancePrefEntry> target)
     {
         if (target == null) return;
@@ -212,7 +232,7 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
         }
     }
 
-    /// <summary>Записать значения внешности из слота в PlayerPrefs и применить их к персонажу.</summary>
+    /// <summary>пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅ PlayerPrefs пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.</summary>
     public void ApplyAppearancePrefs(System.Collections.Generic.List<AppearancePrefEntry> source)
     {
         if (source != null)
@@ -227,6 +247,56 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
 
         PlayerPrefs.Save();
         LoadCharacter();
+    }
+
+    /// <summary>пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ PlayerPrefs.</summary>
+    public void ApplyAppearanceEntries(System.Collections.Generic.List<AppearancePrefEntry> entries)
+    {
+        if (entries == null || entries.Count == 0)
+        {
+            ApplyGender(currentGender);
+            ApplyAllCurrentMeshes();
+            return;
+        }
+
+        for (int i = 0; i < entries.Count; i++)
+        {
+            AppearancePrefEntry e = entries[i];
+            if (e == null || string.IsNullOrEmpty(e.key)) continue;
+            if (!e.key.StartsWith(saveKeyPrefix)) continue;
+
+            string suffix = e.key.Substring(saveKeyPrefix.Length);
+            if (suffix == "Gender")
+            {
+                currentGender = (CharacterGender)e.value;
+                continue;
+            }
+
+            bool male = suffix.StartsWith("Male_");
+            bool female = suffix.StartsWith("Female_");
+            bool unisex = suffix.StartsWith("Unisex_");
+            if (!male && !female && !unisex) continue;
+
+            string catName = suffix.Substring(male ? 5 : 7);
+            CharacterPartCategory category;
+            try { category = (CharacterPartCategory)System.Enum.Parse(typeof(CharacterPartCategory), catName); }
+            catch (System.Exception) { continue; }
+
+            CharacterMeshSlot[] arr = male ? maleParts : (female ? femaleParts : unisexParts);
+            if (arr == null) continue;
+
+            for (int j = 0; j < arr.Length; j++)
+            {
+                if (arr[j] != null && arr[j].category == category)
+                {
+                    arr[j].currentIndex = e.value;
+                    break;
+                }
+            }
+        }
+
+        ApplyGender(currentGender);
+        ApplyAllCurrentMeshes();
     }
 
     public void SetMale() => ApplyGender(CharacterGender.Male);
@@ -380,7 +450,56 @@ public class UniversalCharacterMeshCustomizer : MonoBehaviour
     public void GoToGameScene()
     {
         SaveCharacter();
+
+        // пїЅпїЅпїЅпїЅпїЅпїЅ: пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ-пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ/пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ),
+        // пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
+        if (OnlineSession.CreatingNewCharacter)
+        {
+            ScenePortal.CompleteOnlineCharacterCreation();
+            return;
+        }
+
+        // пїЅ пїЅпїЅпїЅпїЅпїЅ CreateCharacter пїЅпїЅпїЅпїЅпїЅпїЅ Camera пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
+        // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ.
+        EnableCharacterCamera();
+
+        if (OnlineSession.IsOnline)
+        {
+            OnlineWorldSync.RequestSceneChange("Game", "MainSpawn");
+            return;
+        }
+
+        // РќРѕРІС‹Р№ РїРµСЂСЃРѕРЅР°Р¶ РІ РѕС„Р»Р°Р№РЅРµ РЅР°С‡РёРЅР°РµС‚СЃСЏ СЃ РїСѓСЃС‚С‹Рј РёРЅРІРµРЅС‚Р°СЂС‘Рј:
+        // РЅРµ РїРѕРґС‚СЏРіРёРІР°РµРј РїСЂРµРґРјРµС‚С‹ РїСЂРµРґС‹РґСѓС‰РµРіРѕ РїРµСЂСЃРѕРЅР°Р¶Р° РёР· РѕР±С‰РµРіРѕ inventory.json.
+        Apocrife.Inventory.PlayerInventory inv = Apocrife.Inventory.PlayerInventory.Instance;
+        if (inv != null)
+        {
+            inv.ClearAll();
+            inv.SaveToDisk();
+        }
+
         SceneManager.LoadScene("Game");
+    }
+
+    /// <summary>
+    /// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ Camera пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅ CreateCharacter пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
+    /// пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ).
+    /// </summary>
+    public void EnableCharacterCamera()
+    {
+        Muryotaisu.CameraController camCtrl = GetComponentInChildren<Muryotaisu.CameraController>(true);
+        if (camCtrl != null)
+        {
+            camCtrl.gameObject.SetActive(true);
+            return;
+        }
+
+        Transform cameraRoot = transform.Find("CameraRoot");
+        if (cameraRoot != null)
+        {
+            Transform cameraChild = cameraRoot.Find("Camera");
+            if (cameraChild != null) cameraChild.gameObject.SetActive(true);
+        }
     }
 
     private CharacterMeshSlot[] GetActiveGenderParts() => currentGender == CharacterGender.Male ? maleParts : femaleParts;

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Events;
@@ -17,6 +18,8 @@ public class ESCMenu : MonoBehaviour
     private CameraController _cameraController;
     private MuryotaisuController _playerController;
     private SaveSlotPanel _slotPanel;
+    private TMP_Text _onlineStatus;
+    private Coroutine _statusRoutine;
 
     // Статический флаг: окно ESC может быть открыто, и пока оно открыто,
     // взаимодействие по прицелу (прицел, подбор по E) должно быть отключено.
@@ -99,21 +102,38 @@ public class ESCMenu : MonoBehaviour
 
         if (_isOpen)
         {
-            // меню открыто - останавливаем время и освобождаем курсор
-            Time.timeScale = 0f;
-            UnlockCursor();
+            if (OnlineSession.IsOnline)
+            {
+                // Онлайн: время не останавливаем — освобождаем курсор и блокируем ввод своего игрока.
+                UnlockCursor();
+                OnlineSession.SetLocalInputEnabled(false);
+            }
+            else
+            {
+                // меню открыто - останавливаем время и освобождаем курсор
+                Time.timeScale = 0f;
+                UnlockCursor();
 
-            // отключаем управление камерой и персонажем
-            DisableControls();
+                // отключаем управление камерой и персонажем
+                DisableControls();
+            }
         }
         else
         {
-            // меню закрыто - возвращаем время и блокируем курсор
-            Time.timeScale = 1f;
-            LockCursor();
+            if (OnlineSession.IsOnline)
+            {
+                LockCursor();
+                OnlineSession.SetLocalInputEnabled(true);
+            }
+            else
+            {
+                // меню закрыто - возвращаем время и блокируем курсор
+                Time.timeScale = 1f;
+                LockCursor();
 
-            // включаем управление камерой и персонажем
-            EnableControls();
+                // включаем управление камерой и персонажем
+                EnableControls();
+            }
         }
     }
 
@@ -275,7 +295,7 @@ public class ESCMenu : MonoBehaviour
     }
 
     // ---------------------------------------------------------------
-    // Сохранение / загрузка (4 слота)
+    // Сохранение / загрузка
     // ---------------------------------------------------------------
 
     private void SetupSaveSlots()
@@ -306,18 +326,52 @@ public class ESCMenu : MonoBehaviour
 
     private void OnSaveClicked()
     {
+        // Онлайн: мир сохраняет только хост.
+        if (OnlineSession.IsOnline)
+        {
+            if (!OnlineSession.IsHost)
+            {
+                ShowOnlineStatus("Сохранить мир может только хост.");
+                return;
+            }
+
+            bool saved = OnlineWorldSync.SaveHostWorld();
+            ShowOnlineStatus(saved ? "Мир сохранён." : "Не удалось сохранить мир.");
+            return;
+        }
+
         if (_slotPanel == null) return;
         _slotPanel.Show(true, "Сохранить игру — выберите слот");
     }
 
     private void OnLoadClicked()
     {
+        // Онлайн: хост может загрузить сохранённый мир в уже идущую сессию.
+        if (OnlineSession.IsOnline)
+        {
+            if (!OnlineSession.IsHost)
+            {
+                ShowOnlineStatus("Загрузить мир может только хост.");
+                return;
+            }
+
+            if (!OnlineWorldSync.HostLoadWorld())
+            {
+                ShowOnlineStatus("Сохранение мира не найдено.");
+                return;
+            }
+
+            CloseMenuForOnlineResume();
+            return;
+        }
+
         if (_slotPanel == null) return;
         _slotPanel.Show(false, "Загрузить игру — выберите слот");
     }
 
     private void OnSlotChosen(int slot)
     {
+        if (OnlineSession.IsOnline) return; // в онлайне работает только хост-сохранение мира
         if (_slotPanel == null) return;
 
         // Режим сохранения: пишем текущее состояние в выбранный слот.
@@ -368,6 +422,54 @@ public class ESCMenu : MonoBehaviour
         EnableControls();
     }
 
+    /// <summary>Закрыть меню после загрузки мира хостом в онлайн-сессии.</summary>
+    private void CloseMenuForOnlineResume()
+    {
+        if (_slotPanel != null) _slotPanel.Hide();
+        if (_menu != null) _menu.SetActive(false);
+
+        _isOpen = false;
+        _anyOpen = false;
+
+        LockCursor();
+        OnlineSession.SetLocalInputEnabled(true);
+    }
+
+    private void ShowOnlineStatus(string message)
+    {
+        if (_onlineStatus == null)
+        {
+            Transform parent = _menu != null && _menu.transform.parent != null ? _menu.transform.parent : transform;
+
+            RectTransform rt = CreateRect("OnlineStatus", parent);
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.sizeDelta = new Vector2(1200f, 50f);
+            rt.anchoredPosition = new Vector2(0f, 40f);
+
+            _onlineStatus = rt.gameObject.AddComponent<TextMeshProUGUI>();
+            _onlineStatus.font = ResolveFont();
+            _onlineStatus.fontSize = 28f;
+            _onlineStatus.alignment = TextAlignmentOptions.Center;
+            _onlineStatus.color = Color.white;
+            _onlineStatus.raycastTarget = false;
+        }
+
+        _onlineStatus.text = message ?? string.Empty;
+
+        if (_statusRoutine != null) StopCoroutine(_statusRoutine);
+        if (!string.IsNullOrEmpty(message))
+            _statusRoutine = StartCoroutine(HideOnlineStatusLater());
+    }
+
+    private IEnumerator HideOnlineStatusLater()
+    {
+        yield return new WaitForSecondsRealtime(2.5f);
+        if (_onlineStatus != null) _onlineStatus.text = string.Empty;
+        _statusRoutine = null;
+    }
+
     private void AutoSave()
     {
         int slot = GameSaveSystem.CurrentSlot;
@@ -388,6 +490,21 @@ public class ESCMenu : MonoBehaviour
     {
         Debug.Log("Возвращаемся в главное меню...");
 
+        if (OnlineSession.IsOnline)
+        {
+            if (OnlineSession.IsHost)
+            {
+                // Хост сохраняет мир и закрывает сессию для всех.
+                OnlineWorldSync.SaveHostWorld();
+                GameNetworkManager.Instance.HostCloseSessionToMenu("Хост покинул игру.");
+            }
+            else
+            {
+                GameNetworkManager.Instance.LeaveRoomToMenu(string.Empty);
+            }
+            return;
+        }
+
         // Сохраняем прогресс перед уходом в главное меню.
         AutoSave();
 
@@ -407,6 +524,20 @@ public class ESCMenu : MonoBehaviour
     public void QuitGame()
     {
         Debug.Log("Выход из игры");
+
+        if (OnlineSession.IsOnline)
+        {
+            if (OnlineSession.IsHost)
+            {
+                OnlineWorldSync.SaveHostWorld();
+                GameNetworkManager.Instance.HostCloseSessionAndQuit();
+            }
+            else
+            {
+                GameNetworkManager.Instance.LeaveAndQuit();
+            }
+            return;
+        }
 
         // Сохраняем прогресс перед выходом из игры.
         AutoSave();
